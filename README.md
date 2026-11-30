@@ -1,8 +1,8 @@
-# Saci OS
+# Saci IA
 
 **O assistente de IA brasileiro, open source, que roda na sua empresa.**
 
-O Saci OS não é um chatbot traduzido. Ele já vem sabendo trabalhar no Brasil: consulta CNPJ, encontra CEP, gera Pix, conhece os feriados e entende o jeito brasileiro de fazer negócio. Ele roda na sua máquina ou no seu servidor, com modelos gratuitos locais ou com o provedor de IA que você preferir, e os seus dados ficam com você.
+O Saci IA não é um chatbot traduzido. Ele já vem sabendo trabalhar no Brasil: consulta CNPJ, encontra CEP, gera Pix, conhece os feriados e entende o jeito brasileiro de fazer negócio. Ele roda na sua máquina ou no seu servidor, com modelos gratuitos locais ou com o provedor de IA que você preferir, e os seus dados ficam com você.
 
 > Projeto de [Ruan Alves](https://instagram.com/ruanalves.br) · *Muita gente ensina. Eu construo.*
 
