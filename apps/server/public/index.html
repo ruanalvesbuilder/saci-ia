@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saci IA</title>
+    <meta name="description" content="Saci IA: assistente de IA brasileiro e open source. Consulta CNPJ, CEP e gera Pix." />
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+    <main class="app">
+        <header class="topo">
+            <div class="marca">
+                <span class="logo" aria-hidden="true">S</span>
+                <div>
+                    <h1>Saci IA</h1>
+                    <p id="provedor" class="sub">Carregando…</p>
+                </div>
+            </div>
+            <span id="selo" class="selo"></span>
+        </header>
+
+        <section id="conversa" class="conversa" aria-live="polite">
+            <div class="boas-vindas">
+                <p><strong>Oi, eu sou o Saci.</strong> Posso consultar CNPJ e CEP e gerar Pix. Experimente:</p>
+                <div class="sugestoes">
+                    <button type="button" data-sugestao="Me fala da empresa 11.222.333/0001-81">Consultar um CNPJ</button>
+                    <button type="button" data-sugestao="Qual o endereço do CEP 78700-000?">Buscar um CEP</button>
+                    <button type="button" data-sugestao="Gera um Pix de R$ 25 com a descrição café">Gerar um Pix</button>
+                </div>
+            </div>
+        </section>
+
+        <form id="form" class="entrada">
+            <label for="texto" class="sr-only">Mensagem</label>
+            <input id="texto" type="text" maxlength="4000" autocomplete="off" placeholder="Pergunte ao Saci: CNPJ, CEP, Pix…" required />
+            <button type="submit" id="enviar">Enviar</button>
+        </form>
+        <p class="rodape">Open source (MIT) · <a href="https://github.com/ruanalvesbuilder/saci-ia" target="_blank" rel="noopener">GitHub</a></p>
+    </main>
+    <script src="/app.js" type="module"></script>
+</body>
+</html>

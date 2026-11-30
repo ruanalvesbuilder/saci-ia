@@ -1,0 +1,92 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { responder, type Mensagem } from './agente.js';
+import { lerConfig } from './config.js';
+
+const config = lerConfig();
+const PUBLICO = fileURLToPath(new URL('../public/', import.meta.url));
+const ARQUIVOS: Record<string, [string, string]> = {
+    '/': ['index.html', 'text/html; charset=utf-8'],
+    '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+    '/style.css': ['style.css', 'text/css; charset=utf-8'],
+};
+const SEGURANCA = {
+    'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'",
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+};
+
+const LIMITE_POR_MINUTO = 30;
+const acessos = new Map<string, number[]>();
+function dentroDoLimite(ip: string): boolean {
+    const agora = Date.now();
+    const recentes = (acessos.get(ip) ?? []).filter((t) => agora - t < 60_000);
+    recentes.push(agora);
+    acessos.set(ip, recentes);
+    return recentes.length <= LIMITE_POR_MINUTO;
+}
+
+function enviar(res: ServerResponse, status: number, corpo: unknown) {
+    res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', ...SEGURANCA });
+    res.end(JSON.stringify(corpo));
+}
+
+async function lerCorpo(req: IncomingMessage, limite = 64 * 1024): Promise<string> {
+    let tamanho = 0;
+    const partes: Buffer[] = [];
+    for await (const parte of req) {
+        tamanho += (parte as Buffer).length;
+        if (tamanho > limite) throw new Error('Mensagem grande demais.');
+        partes.push(parte as Buffer);
+    }
+    return Buffer.concat(partes).toString('utf8');
+}
+
+function validarHistorico(valor: unknown): Mensagem[] {
+    if (!Array.isArray(valor) || valor.length === 0 || valor.length > 30) throw new Error('Histórico inválido.');
+    return valor.map((m) => {
+        const role = (m as Mensagem)?.role;
+        const content = (m as Mensagem)?.content;
+        if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string' || content.length > 4000) throw new Error('Mensagem inválida.');
+        return { role, content };
+    });
+}
+
+const servidor = createServer(async (req, res) => {
+    try {
+        const url = new URL(req.url ?? '/', 'http://localhost');
+        if (req.method === 'GET' && url.pathname === '/health') return enviar(res, 200, { ok: true });
+        if ((req.method === 'GET' || req.method === 'HEAD') && ARQUIVOS[url.pathname]) {
+            const [arquivo, tipo] = ARQUIVOS[url.pathname];
+            res.writeHead(200, { 'content-type': tipo, ...SEGURANCA });
+            return res.end(req.method === 'HEAD' ? undefined : await readFile(PUBLICO + arquivo));
+        }
+        if (req.method === 'GET' && url.pathname === '/api/info') {
+            return enviar(res, 200, { provedor: config.provedor, modelo: config.modelo, local: config.provedor === 'ollama' });
+        }
+        if (req.method === 'POST' && url.pathname === '/api/chat') {
+            if (!dentroDoLimite(req.socket.remoteAddress ?? '?')) return enviar(res, 429, { erro: 'Muitas mensagens seguidas. Espere um minuto.' });
+            let historico: Mensagem[];
+            try {
+                historico = validarHistorico(JSON.parse(await lerCorpo(req)).mensagens);
+            } catch (erro) {
+                return enviar(res, 400, { erro: (erro as Error).message });
+            }
+            try {
+                return enviar(res, 200, await responder(historico, config));
+            } catch (erro) {
+                console.error(erro);
+                return enviar(res, 502, { erro: 'Não consegui falar com a IA. Confira se o provedor está rodando.' });
+            }
+        }
+        enviar(res, 404, { erro: 'Não encontrado.' });
+    } catch (erro) {
+        console.error(erro);
+        enviar(res, 500, { erro: 'Erro interno.' });
+    }
+});
+
+servidor.listen(config.porta, () => {
+    console.log(`Saci IA rodando em http://localhost:${config.porta} (${config.provedor} · ${config.modelo})`);
+});

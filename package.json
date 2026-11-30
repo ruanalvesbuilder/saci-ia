@@ -1,0 +1,12 @@
+{
+  "name": "saci-ia",
+  "private": true,
+  "description": "Saci IA: assistente de IA brasileiro, open source.",
+  "license": "MIT",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build -w @saci-ia/ferramentas-br && npm run build -w @saci-ia/server",
+    "test": "npm test -w @saci-ia/ferramentas-br && npm test -w @saci-ia/server",
+    "start": "node apps/server/dist/index.js"
+  }
+}

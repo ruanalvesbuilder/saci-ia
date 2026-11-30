@@ -1,0 +1,17 @@
+{
+  "name": "@saci-ia/server",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js"
+  },
+  "dependencies": {
+    "@saci-ia/ferramentas-br": "0.1.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": { "typescript": "^5.6.0", "@types/node": "^22.0.0", "@types/qrcode": "^1.5.5" }
+}
