@@ -1,6 +1,6 @@
 # @saci-ia/ferramentas-br
 
-Ferramentas brasileiras para Node.js, **sem dependências**: valida CNPJ (inclusive o **novo CNPJ alfanumérico**), consulta CNPJ e CEP e gera **Pix copia e cola** (BR Code).
+Ferramentas brasileiras para Node.js, **sem dependências**. Documentos, dinheiro, datas e consultas públicas do dia a dia no Brasil, num pacote só.
 
 Faz parte do [Saci IA](../../README.md), o assistente de IA brasileiro open source.
 
@@ -8,31 +8,56 @@ Faz parte do [Saci IA](../../README.md), o assistente de IA brasileiro open sour
 npm install @saci-ia/ferramentas-br
 ```
 
-## Uso
+## O que tem
+
+| Área | Funções | Precisa de internet? |
+|---|---|---|
+| CNPJ (inclusive o **novo alfanumérico**) | `validarCnpj`, `formatarCnpj`, `consultarCnpj` | só para consultar |
+| CPF | `validarCpf`, `formatarCpf` | não |
+| CEP | `validarCep`, `consultarCep` | só para consultar |
+| Pix copia e cola (BR Code) | `gerarPix` | não |
+| Boleto bancário | `lerBoleto`, `codigoBarrasParaLinha` | não |
+| Feriados nacionais | `feriadosNacionais`, `feriadoNaData`, `pascoa` | não |
+| Dias úteis | `ehDiaUtil`, `proximoDiaUtil`, `somarDiasUteis`, `contarDiasUteis` | não |
+| Valor por extenso | `valorPorExtenso`, `numeroPorExtenso` | não |
+| Telefone e DDD | `analisarTelefone`, `validarTelefone`, `ufDoDdd` | não |
+| Placa de veículo | `analisarPlaca`, `validarPlaca` | não |
+| RENAVAM, PIS/PASEP, título de eleitor | `validarRenavam`, `validarPis`, `analisarTituloEleitor` | não |
+| Bancos | `consultarBanco` | sim |
+| Parcelamento (tabela Price) | `simularParcelamento` | não |
+
+## Exemplos
 
 ```ts
-import { validarCnpj, consultarCnpj, consultarCep, gerarPix } from '@saci-ia/ferramentas-br';
+import {
+  validarCnpj, validarCpf, consultarCep, gerarPix, lerBoleto,
+  feriadosNacionais, somarDiasUteis, valorPorExtenso, analisarTelefone,
+  analisarPlaca, simularParcelamento,
+} from '@saci-ia/ferramentas-br';
 
-validarCnpj('11.222.333/0001-81');   // true
-validarCnpj('12.ABC.345/01DE-35');   // true (CNPJ alfanumérico)
+validarCnpj('12.ABC.345/01DE-35');        // true (CNPJ alfanumérico)
+validarCpf('529.982.247-25');             // true
 
-const empresa = await consultarCnpj('11.222.333/0001-81');
-// { razaoSocial, nomeFantasia, situacao, abertura, atividadePrincipal, endereco, ... }
+await consultarCep('78700-000');          // { cep, logradouro, bairro, cidade, uf }
 
-const endereco = await consultarCep('78700-000');
-// { cep, logradouro, bairro, cidade, uf }
+gerarPix({ chave: 'contato@exemplo.com.br', nome: 'Minha Loja', cidade: 'Rondonopolis', valor: 25 });
+// "000201..." → cole no app do banco ou transforme em QR Code
 
-const pix = gerarPix({
-  chave: 'contato@exemplo.com.br',
-  nome: 'Minha Loja',
-  cidade: 'Rondonopolis',
-  valor: 25,
-  descricao: 'Pedido 123',
-});
-// "000201..."  → cole no app do banco ou transforme em QR Code
+lerBoleto('00190.00009 01234.567897 01234.567178 1 11000000015050');   // boleto fictício
+// { banco: '001', valor: 150.5, vencimento: '2025-06-02', ... }
+
+feriadosNacionais(2026);                  // [{ data: '2026-01-01', nome: 'Confraternização Universal', tipo: 'nacional' }, ...]
+somarDiasUteis('2026-12-23', 2);          // '2026-12-28' (pula Natal e fim de semana)
+
+valorPorExtenso(1234.56);                 // 'mil duzentos e trinta e quatro reais e cinquenta e seis centavos'
+
+analisarTelefone('+55 (66) 99876-5432');  // { tipo: 'celular', uf: 'MT', e164: '+5566998765432', ... }
+analisarPlaca('ABC-1234').mercosul;       // 'ABC1C34'
+
+simularParcelamento(1000, 12, 2);         // { parcela: 94.56, total: 1134.72, juros: 134.72, ... }
 ```
 
-As consultas usam a [BrasilAPI](https://brasilapi.com.br) (pública, sem chave). O Pix é gerado localmente, seguindo o manual do BR Code do Banco Central: a biblioteca **não movimenta dinheiro** nem acessa banco.
+As consultas usam a [BrasilAPI](https://brasilapi.com.br) (pública, sem chave). O Pix é gerado localmente, seguindo o manual do BR Code do Banco Central: a biblioteca **não movimenta dinheiro** nem acessa banco. O boleto é só lido e conferido, nunca pago.
 
 ## Licença
 

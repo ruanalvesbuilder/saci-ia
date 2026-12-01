@@ -19,7 +19,7 @@ type MensagemApi =
 
 const SISTEMA = `Você é o Saci, assistente de IA brasileiro, open source, que ajuda pequenas empresas.
 Fale português do Brasil, de forma direta, simpática e curta.
-Use as ferramentas sempre que o pedido envolver CNPJ, CEP ou Pix; nunca invente dados de empresas ou endereços.
+Use as ferramentas sempre que o pedido envolver CNPJ, CEP, Pix, CPF e outros documentos, boleto, feriados, dias úteis, valor por extenso, parcelamento ou bancos; nunca invente dados nem faça essas contas de cabeça.
 Quando uma ferramenta devolver dados, eles aparecem num cartão na tela: resuma em uma ou duas frases, sem repetir tudo.
 Se faltar informação para uma ferramenta, pergunte.`;
 
@@ -31,7 +31,8 @@ export async function responder(
     opcoes: { fetchIa?: typeof fetch; fetchFerramentas?: typeof fetch } = {},
 ): Promise<{ resposta: string; cartoes: Cartao[] }> {
     const f = opcoes.fetchIa ?? fetch;
-    const mensagens: MensagemApi[] = [{ role: 'system', content: SISTEMA }, ...historico];
+    const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+    const mensagens: MensagemApi[] = [{ role: 'system', content: `${SISTEMA}\nHoje é ${hoje} (AAAA-MM-DD).` }, ...historico];
     const cartoes: Cartao[] = [];
 
     for (let rodada = 0; rodada < MAX_RODADAS; rodada++) {

@@ -17,21 +17,22 @@ docker compose up -d --build                         # stack com Ollama
 docker compose exec ollama ollama pull qwen2.5:7b    # 1ª vez, com Ollama
 ```
 
-## Primeira vez neste PC (pendente)
-1. `gh repo create ruanalvesbuilder/saci-ia --private --source=. --remote=origin --push`
+## Primeira vez neste PC
+1. `npm install`
 2. `cp .env.example .env` e preencher provedor e dados do Pix.
 3. Homologar o ciclo 3 (abaixo).
 
 ## Estado (30/11/2026)
 - Ciclo 1 ✅ biblioteca `ferramentas-br` (10 testes, inclui exemplo oficial do Pix do Banco Central).
 - Ciclo 2 ✅ chat com ferramentas, cartões (empresa, endereço, Pix com QR), Docker (5 testes do agente).
+- Versão 1.1 ✅ kit brasileiro (branch `feat/kit-brasileiro`): CPF, feriados, dias úteis, extenso, boleto, telefone/DDD, placa, RENAVAM, PIS, título, bancos, parcelamento; biblioteca 0.2.0; 54 testes; GitHub Actions.
 - Ciclo 3 ⏳ homologação real e lançamento:
   - [ ] Rodar com Ollama local e com Claude (`SACI_PROVEDOR=anthropic`)
   - [ ] Consultar CNPJ e CEP reais (BrasilAPI)
   - [ ] Ler o QR Pix no app de um banco
   - [ ] `docker compose up` do zero
   - [ ] Prints da tela no README + vídeo curto
-  - [ ] GitHub Actions rodando `npm test`
+  - [x] GitHub Actions rodando `npm test`
   - [ ] Publicar `@saci-ia/ferramentas-br` no npm
   - [ ] Deixar o repositório público
 
@@ -39,4 +40,6 @@ docker compose exec ollama ollama pull qwen2.5:7b    # 1ª vez, com Ollama
 - Planejamento enxuto, poucos ciclos; gastar pouco por sessão.
 - Nenhuma chave no front-end nem no repositório (só `.env`, ignorado pelo Git).
 - Pix: só gera o código; nunca movimenta dinheiro.
-- Escopo da v1 fechado: CNPJ, CEP, Pix + chat. Ferramentas novas só depois do lançamento (lista em `docs/ROADMAP.md`).
+- Escopo por versão em `docs/ROADMAP.md`; ferramenta nova entra primeiro no roadmap, com critério de pronto.
+- Orçamento: cerca de 5% do limite semanal de uso do Claude para todos os projetos open source somados.
+- Um commit por unidade real (ferramenta, teste, ligação no chat, doc); nada de commit vazio.

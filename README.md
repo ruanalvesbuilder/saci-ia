@@ -8,7 +8,7 @@ O Saci IA não é um chatbot traduzido. Ele já vem sabendo trabalhar no Brasil:
 
 > 🚧 **Versão 0.1 em teste.** Acompanhe o [roadmap](docs/ROADMAP.md).
 
-## O que ele vai fazer (versão 1)
+## O que ele faz
 
 - 💬 **Chat em português** com personalidade brasileira
 - 🏢 **Consulta de CNPJ:** "me fala dessa empresa: 12.345.678/0001-90"
@@ -16,6 +16,20 @@ O Saci IA não é um chatbot traduzido. Ele já vem sabendo trabalhar no Brasil:
 - 💸 **QR Code Pix** com valor e descrição
 - 🔒 **Roda local** (Ollama) ou com Claude/OpenAI, conforme a escolha de cada empresa
 - 🐳 **Instala com um comando:** `docker compose up`
+
+### Novo na versão 1.1: kit brasileiro
+
+| Pergunte ao Saci | Ferramenta |
+|---|---|
+| "Esse CPF é válido? 529.982.247-25" | CPF, CNPJ, PIS/PASEP, título de eleitor, RENAVAM, placa e telefone |
+| "Lê esse boleto pra mim" | Boleto bancário: banco, valor e vencimento, conferindo os dígitos |
+| "Quais os feriados de 2027?" | Feriados nacionais e pontos facultativos |
+| "Se eu entregar em 10 dias úteis, cai quando?" | Dias úteis: verificar, próximo, somar e contar |
+| "Escreve R$ 1.234,56 por extenso" | Valor por extenso para recibo e contrato |
+| "Quanto fica 1.000 em 12x com 2% ao mês?" | Parcelamento pela tabela Price |
+| "Qual banco é o 260?" | Bancos pelo código de compensação |
+
+Tudo isso vem da biblioteca [`@saci-ia/ferramentas-br`](packages/ferramentas-br/README.md), sem dependências e quase toda sem internet. Dá para usar em qualquer projeto Node.
 
 ## Instalação (Docker)
 
@@ -44,7 +58,7 @@ SACI_PROVEDOR=ollama npm start
 
 | Pasta | O que é |
 |---|---|
-| `packages/ferramentas-br` | Biblioteca independente: CNPJ, CEP e Pix ([README](packages/ferramentas-br/README.md)) |
+| `packages/ferramentas-br` | Biblioteca independente com as ferramentas brasileiras ([README](packages/ferramentas-br/README.md)) |
 | `apps/server` | Servidor do chat e a tela (sem frameworks pesados) |
 
 ## Acompanhe o projeto

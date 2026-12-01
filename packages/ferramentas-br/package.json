@@ -1,7 +1,7 @@
 {
   "name": "@saci-ia/ferramentas-br",
-  "version": "0.1.0",
-  "description": "Ferramentas brasileiras sem dependências: valida CNPJ (inclusive alfanumérico), consulta CNPJ e CEP e gera Pix copia e cola (BR Code).",
+  "version": "0.2.0",
+  "description": "Ferramentas brasileiras sem dependências: CNPJ (inclusive alfanumérico), CPF, CEP, Pix, boleto, feriados, dias úteis, valor por extenso, telefone, placa, RENAVAM, PIS, título de eleitor, bancos e parcelamento.",
   "license": "MIT",
   "author": "Ruan Alves",
   "type": "module",
@@ -9,7 +9,7 @@
   "types": "dist/index.d.ts",
   "files": ["dist"],
   "engines": { "node": ">=18" },
-  "keywords": ["cnpj", "cep", "pix", "brcode", "brasil", "brasilapi"],
+  "keywords": ["cnpj", "cpf", "cep", "pix", "brcode", "boleto", "feriados", "dias-uteis", "extenso", "telefone", "placa", "renavam", "pis", "titulo-eleitor", "brasil", "brasilapi"],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js"
