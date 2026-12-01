@@ -18,17 +18,38 @@ interface RespostaCambio {
 }
 
 /** Cotação de moeda estrangeira em reais (PTAX do Banco Central, via BrasilAPI). Dia sem pregão não tem cotação. */
-export async function cotacaoMoeda(moeda: string, data?: string, opcoes: Opcoes = {}): Promise<Cotacao> {
+const NOMES_MOEDA: Record<string, string> = {
+    DOLAR: 'USD', 'DÓLAR': 'USD', 'DOLAR AMERICANO': 'USD', 'DÓLAR AMERICANO': 'USD', EURO: 'EUR', LIBRA: 'GBP',
+    'PESO ARGENTINO': 'ARS', PESO: 'ARS', IENE: 'JPY', 'FRANCO SUICO': 'CHF', 'FRANCO SUÍÇO': 'CHF',
+    'DOLAR CANADENSE': 'CAD', 'DÓLAR CANADENSE': 'CAD', 'DOLAR AUSTRALIANO': 'AUD', 'DÓLAR AUSTRALIANO': 'AUD',
+};
+
+/** Aceita código (USD) ou nome em português (dólar, euro, libra...). */
+export function codigoMoeda(moeda: string): string {
     const m = String(moeda ?? '').trim().toUpperCase();
-    if (!/^[A-Z]{3}$/.test(m)) throw new Error('Moeda inválida: use o código de 3 letras (USD, EUR, ARS...).');
-    if (data) return cotacaoDoDia(m, isoData(lerData(data)), opcoes);
-    // Sem data: a PTAX de hoje só sai à tarde; volta dia útil a dia útil até achar a última cotação.
-    let dia = isoData(new Date());
+    const codigo = NOMES_MOEDA[m] ?? m;
+    if (!/^[A-Z]{3}$/.test(codigo)) throw new Error('Moeda inválida: use o código de 3 letras (USD, EUR, ARS...) ou o nome (dólar, euro).');
+    return codigo;
+}
+
+const semCotacao = (erro: unknown) => {
+    const msg = (erro as Error).message;
+    // A BrasilAPI responde 404 ou 400 quando o dia não tem PTAX (fim de semana, feriado ou ainda não divulgada).
+    return msg.startsWith('Sem cotação') || msg.includes('(400)');
+};
+
+export async function cotacaoMoeda(moeda: string, data?: string, opcoes: Opcoes = {}): Promise<Cotacao> {
+    const m = codigoMoeda(moeda);
+    const hoje = isoData(new Date());
+    const pedido = data ? isoData(lerData(data)) : hoje;
+    if (pedido < hoje) return cotacaoDoDia(m, pedido, opcoes);
+    // Hoje (ou sem data): a PTAX só sai à tarde; volta dia útil a dia útil até achar a última cotação.
+    let dia = hoje;
     for (let tentativa = 0; ; tentativa++) {
         try {
             return await cotacaoDoDia(m, dia, opcoes);
         } catch (erro) {
-            if (tentativa >= 5 || !(erro as Error).message.startsWith('Sem cotação')) throw erro;
+            if (tentativa >= 5 || !semCotacao(erro)) throw erro;
             dia = somarDiasUteis(dia, -1);
         }
     }

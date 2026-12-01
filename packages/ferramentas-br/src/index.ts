@@ -14,5 +14,5 @@ export { simularParcelamento, type Parcelamento } from './parcelamento.js';
 export { precoDeVenda, pontoDeEquilibrio, type PrecoDeVenda, type PontoDeEquilibrio } from './precificacao.js';
 export { decimoTerceiro, ferias, type DecimoTerceiro, type Ferias } from './trabalhista.js';
 export { linkWhatsApp } from './whatsapp.js';
-export { cotacaoMoeda, consultarTaxa, type Cotacao, type Taxa } from './mercado.js';
+export { cotacaoMoeda, codigoMoeda, consultarTaxa, type Cotacao, type Taxa } from './mercado.js';
 export type { Opcoes } from './http.js';
