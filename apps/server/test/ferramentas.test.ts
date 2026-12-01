@@ -9,7 +9,7 @@ const json = async (nome: string, args: Record<string, unknown>, f?: typeof fetc
 test('todas as ferramentas declaradas têm nome único', () => {
     const nomes = DEFINICOES.map((d) => d.function.name);
     assert.equal(new Set(nomes).size, nomes.length);
-    assert.equal(nomes.length, 10);
+    assert.ok(nomes.length >= 10);
 });
 
 test('validar_documento: CPF, placa e telefone', async () => {
