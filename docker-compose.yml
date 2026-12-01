@@ -6,6 +6,7 @@ services:
     env_file: .env
     environment:
       SACI_BASE_URL: ${SACI_BASE_URL:-http://ollama:11434/v1}
+      SACI_VOZ_URL: ${SACI_VOZ_URL-http://voz:8080}
     depends_on:
       - ollama
 
@@ -14,5 +15,23 @@ services:
     volumes:
       - ollama:/root/.ollama
 
+  # Voz para texto (Whisper, licença MIT), na própria máquina: o áudio não sai daqui.
+  # Na 1ª vez baixa o modelo (~190 MB). Para desligar: SACI_VOZ_URL= no .env e não suba este serviço.
+  voz:
+    image: ghcr.io/ggml-org/whisper.cpp:main
+    entrypoint: ["sh", "-c"]
+    command:
+      - >
+        test -f /models/ggml-$${MODELO}.bin || ./models/download-ggml-model.sh $${MODELO} /models;
+        exec ./build/bin/whisper-server -m /models/ggml-$${MODELO}.bin -l pt -t $${THREADS} --host 0.0.0.0 --port 8080
+    environment:
+      MODELO: ${SACI_VOZ_MODELO:-small-q5_1}
+      THREADS: ${SACI_VOZ_THREADS:-4}
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - voz:/models
+
 volumes:
   ollama:
+  voz:
