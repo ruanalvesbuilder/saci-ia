@@ -56,7 +56,8 @@ const MAX_RODADAS = 4;
 /** Apaga links que não vieram de uma ferramenta nem do usuário (modelos pequenos inventam URLs de exemplo). */
 export function removerLinksInventados(texto: string, fontes: string): string {
     return texto
-        .replace(/https?:\/\/[^\s)]+/g, (url) => (fontes.includes(url) ? url : ''))
+        .replace(/<(https?:\/\/[^\s>]+)>/g, '$1') // <url> → url
+        .replace(/https?:\/\/[^\s)<>]+/g, (url) => (fontes.includes(url) ? url : ''))
         .replace(/[ \t]+\n/g, '\n')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
