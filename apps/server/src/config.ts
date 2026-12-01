@@ -13,7 +13,7 @@ export interface Config {
     vozUrl: string | null;
 }
 
-const PADROES: Record<Provedor, { baseUrl: string; modelo: string }> = {
+export const PADROES: Record<Provedor, { baseUrl: string; modelo: string }> = {
     ollama: { baseUrl: 'http://localhost:11434/v1', modelo: 'qwen2.5:7b' },
     anthropic: { baseUrl: 'https://api.anthropic.com/v1', modelo: 'claude-haiku-5-5' },
     openai: { baseUrl: 'https://api.openai.com/v1', modelo: '' },

@@ -45,12 +45,68 @@
             </section>
             <p id="lista-vazia" class="lista-vazia">Suas conversas aparecem aqui.</p>
         </nav>
+        <button type="button" id="abrir-config" class="abrir-config">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Configurações
+        </button>
         <p class="lateral-nota">
             <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             As conversas ficam só neste navegador.
         </p>
     </aside>
     <div id="veu" class="veu" aria-hidden="true"></div>
+
+    <dialog id="config" class="painel" aria-labelledby="config-titulo">
+        <header class="painel-topo">
+            <h2 id="config-titulo">Configurações</h2>
+            <button type="button" id="fechar-config" class="icone-btn" aria-label="Fechar configurações">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            </button>
+        </header>
+
+        <form id="form-senha" class="painel-corpo">
+            <p class="painel-texto">Para mudar a IA ou o Pix, digite a senha de administração. Ela está no <code>.env</code> (<code>SACI_ADMIN_SENHA</code>) ou no log do servidor na primeira vez que ele sobe.</p>
+            <label class="campo-rotulo" for="senha-admin">Senha de administração</label>
+            <input id="senha-admin" class="campo-texto" type="password" autocomplete="current-password" required />
+            <p id="senha-erro" class="painel-status erro" role="alert" hidden></p>
+            <div class="painel-acoes"><button type="submit" class="botao-primario">Entrar</button></div>
+        </form>
+
+        <form id="form-config" class="painel-corpo" hidden>
+            <fieldset class="grupo">
+                <legend class="grupo-titulo">Inteligência artificial</legend>
+                <div class="segmentado" role="radiogroup" aria-label="Provedor">
+                    <label><input type="radio" name="provedor" value="ollama" /><span>Local (Ollama)</span></label>
+                    <label><input type="radio" name="provedor" value="anthropic" /><span>Claude</span></label>
+                    <label><input type="radio" name="provedor" value="openai" /><span>OpenAI</span></label>
+                </div>
+                <p id="aviso-provedor" class="painel-texto"></p>
+                <label class="campo-rotulo" for="cfg-modelo">Modelo</label>
+                <input id="cfg-modelo" class="campo-texto" type="text" autocomplete="off" spellcheck="false" />
+                <label class="campo-rotulo" for="cfg-endereco">Endereço da API</label>
+                <input id="cfg-endereco" class="campo-texto" type="url" autocomplete="off" spellcheck="false" />
+                <div id="bloco-chave">
+                    <label class="campo-rotulo" for="cfg-chave">Chave de API</label>
+                    <input id="cfg-chave" class="campo-texto" type="password" autocomplete="off" spellcheck="false" />
+                    <p class="painel-texto">A chave fica só no servidor; esta tela nunca recebe ela de volta.</p>
+                </div>
+            </fieldset>
+            <fieldset class="grupo">
+                <legend class="grupo-titulo">Pix da empresa</legend>
+                <label class="campo-rotulo" for="cfg-pix-chave">Chave Pix</label>
+                <input id="cfg-pix-chave" class="campo-texto" type="text" autocomplete="off" maxlength="77" />
+                <label class="campo-rotulo" for="cfg-pix-nome">Nome de quem recebe</label>
+                <input id="cfg-pix-nome" class="campo-texto" type="text" autocomplete="off" maxlength="25" />
+                <label class="campo-rotulo" for="cfg-pix-cidade">Cidade</label>
+                <input id="cfg-pix-cidade" class="campo-texto" type="text" autocomplete="off" maxlength="15" />
+            </fieldset>
+            <p id="config-status" class="painel-status" role="status" hidden></p>
+            <div class="painel-acoes">
+                <button type="button" id="testar-config" class="botao-secundario">Testar conexão</button>
+                <button type="submit" class="botao-primario">Salvar</button>
+            </div>
+        </form>
+    </dialog>
     <main class="app">
         <header class="topo">
             <button type="button" id="alternar-lateral" class="icone-btn alternar" aria-label="Mostrar conversas" title="Conversas" aria-controls="lateral">
