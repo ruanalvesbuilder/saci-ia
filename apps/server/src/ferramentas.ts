@@ -278,7 +278,13 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
         if (nome === 'consultar_cnpj') {
             const dados = await consultarCnpj(String(args.cnpj ?? ''), { fetch: f });
             // Empresa grande tem dezenas de sócios: a IA recebe só os 10 primeiros e o total (a tela mostra todos).
-            const paraIa = { ...dados, socios: dados.socios.slice(0, 10), sociosTotal: dados.socios.length };
+            // Valores já formatados: modelos pequenos erram a leitura de números longos (120000000000 virou "12 bilhões").
+            const paraIa = {
+                ...dados,
+                capitalSocial: dados.capitalSocial === null ? null : reais(dados.capitalSocial),
+                socios: dados.socios.slice(0, 10),
+                sociosTotal: dados.socios.length,
+            };
             return { resultado: JSON.stringify(paraIa), cartao: { tipo: 'empresa', dados } };
         }
         if (nome === 'consultar_cep') {
