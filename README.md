@@ -8,6 +8,18 @@ O Saci IA não é um chatbot traduzido. Ele já vem sabendo trabalhar no Brasil:
 
 > 🚧 **Versão 0.1 em teste.** Acompanhe o [roadmap](docs/ROADMAP.md).
 
+## Veja funcionando
+
+Prints reais, com IA local (Ollama `qwen2.5:7b`) e dados públicos de verdade:
+
+| | |
+|---|---|
+| ![Preço de venda com margem e imposto](docs/prints/02-preco.png) | ![Consulta de CNPJ com sócios](docs/prints/03-cnpj.png) |
+| ![Pix com QR Code](docs/prints/04-pix.png) | ![Link de WhatsApp com QR Code](docs/prints/06-whatsapp.png) |
+| ![Dias úteis](docs/prints/05-dias-uteis.png) | ![13º salário](docs/prints/07-13o.png) |
+
+Como foi testado e o que a homologação encontrou: [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md).
+
 ## O que ele faz
 
 - 💬 **Chat em português** com personalidade brasileira
