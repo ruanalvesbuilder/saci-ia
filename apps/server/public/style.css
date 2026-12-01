@@ -105,6 +105,53 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 .rodape { text-align: center; font-size: 12px; color: var(--sub); margin: 8px 0 0; }
 .rodape a { color: inherit; }
 
+/* Barra lateral de conversas */
+:root { --lateral: 272px; }
+.lateral { position: fixed; inset: 0 auto 0 0; width: var(--lateral); z-index: 5; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; background: var(--bg-2); border-right: 1px solid var(--borda); transition: transform .2s ease; }
+.lateral-topo { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 4px; }
+.icone-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--sub); }
+.icone-btn:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); color: var(--fg); }
+.novo-chat { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; font-weight: 600; background: var(--card); box-shadow: var(--sombra); }
+.novo-chat:hover { border-color: color-mix(in srgb, var(--gorro) 55%, var(--borda)); }
+.busca { font: inherit; font-size: 14px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--borda); background: transparent; color: var(--fg); }
+.busca:focus-visible { outline: 2px solid var(--gorro); outline-offset: 1px; }
+.listas { flex: 1; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.lista-titulo { font-size: 12px; font-weight: 600; color: var(--sub); margin: 14px 8px 6px; }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.item { position: relative; display: flex; align-items: center; border-radius: 10px; }
+.item:hover, .item:focus-within { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.item.ativo { background: color-mix(in srgb, var(--gorro) 13%, transparent); }
+.item-abrir { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 9px 10px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 10px; }
+.item-acoes { display: flex; gap: 0; padding-right: 4px; opacity: 0; }
+.item:hover .item-acoes, .item:focus-within .item-acoes, .item.ativo .item-acoes { opacity: 1; }
+.acao { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--sub); }
+.acao:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 10%, transparent); }
+.acao.fixada { color: var(--gorro); }
+.lista-vazia { font-size: 13px; color: var(--sub); margin: 16px 8px; }
+.lateral-nota { font-size: 11.5px; color: var(--sub); margin: 0 8px; }
+.veu { display: none; }
+.alternar, .marca-topo { display: none; }
+body { padding-left: var(--lateral); transition: padding-left .2s ease; }
+.fundo { left: var(--lateral); }
+body.lateral-fechada { padding-left: 0; }
+body.lateral-fechada .lateral { transform: translateX(-100%); }
+body.lateral-fechada .fundo { left: 0; }
+body.lateral-fechada .alternar, body.lateral-fechada .marca-topo { display: grid; }
+body.lateral-fechada .marca-topo { display: flex; }
+.topo { gap: 8px; }
+.topo-info { margin-left: auto; }
+@media (max-width: 860px) {
+    body { padding-left: 0; }
+    .fundo { left: 0; }
+    .lateral { transform: translateX(-100%); box-shadow: var(--sombra); }
+    body.lateral-aberta .lateral { transform: none; }
+    body.lateral-aberta .veu { display: block; position: fixed; inset: 0; z-index: 4; background: rgb(0 0 0 / 35%); }
+    .alternar { display: grid; }
+    .marca-topo { display: flex; }
+}
+/* No celular as ações aparecem sempre (não há hover). */
+@media (hover: none) { .item-acoes { opacity: 1; } }
+
 @keyframes surgir { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes girar { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
