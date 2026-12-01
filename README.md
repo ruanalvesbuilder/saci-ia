@@ -107,3 +107,5 @@ O Saci IA está só começando. Os bastidores, as novidades e os próximos proje
 ## Licença
 
 [MIT](LICENSE) © 2026 Ruan Alves
+
+O Saci usa e se inspira em outros projetos open source: veja [CREDITOS.md](CREDITOS.md).
