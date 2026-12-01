@@ -7,6 +7,7 @@
   "scripts": {
     "build": "npm run build -w @saci-ia/ferramentas-br && npm run build -w @saci-ia/server",
     "test": "npm test -w @saci-ia/ferramentas-br && npm test -w @saci-ia/server",
-    "start": "node apps/server/dist/index.js"
+    "start": "node apps/server/dist/index.js",
+    "homologar": "node scripts/homologar-brasilapi.mjs"
   }
 }
