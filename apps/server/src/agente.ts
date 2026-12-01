@@ -53,6 +53,18 @@ Saci: Não, sou o Saci, um assistente brasileiro e open source. Por baixo eu rod
 
 const MAX_RODADAS = 4;
 
+/** A tela mostra texto puro: tira o markdown que modelos pequenos insistem em usar. */
+export function limparMarkdown(texto: string): string {
+    return texto
+        .replace(/!\[[^\]]*\]\(([^)\s]+)\)/g, '$1') // ![texto](url) → url
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, rotulo: string, url: string) => (rotulo === url ? url : `${rotulo}: ${url}`))
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/__(.+?)__/g, '$1')
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
+        .trim();
+}
+
 export async function responder(
     historico: Mensagem[],
     config: Config,
@@ -79,7 +91,7 @@ export async function responder(
         if (!mensagem) throw new Error('Resposta vazia do provedor de IA.');
 
         const chamadas = mensagem.tool_calls ?? [];
-        if (chamadas.length === 0) return { resposta: (mensagem.content ?? '').trim(), cartoes };
+        if (chamadas.length === 0) return { resposta: limparMarkdown(mensagem.content ?? ''), cartoes };
 
         mensagens.push({ role: 'assistant', content: mensagem.content ?? null, tool_calls: chamadas });
         for (const chamada of chamadas) {
