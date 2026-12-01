@@ -64,6 +64,8 @@ Abra **http://localhost:3000** e converse.
 
 **Usar Claude ou OpenAI em vez do modelo local:** no `.env`, defina `SACI_PROVEDOR`, `SACI_API_KEY` e `SACI_BASE_URL` (veja os exemplos no arquivo). A tela avisa quando os dados saem da máquina.
 
+**Falar em vez de digitar:** o botão de microfone usa o Whisper (licença MIT) rodando no serviço `voz` do Docker Compose, na sua máquina: o áudio não sai dela. Na primeira vez o serviço baixa o modelo (~190 MB). Fale até 60 s; o texto aparece no campo para você conferir antes de enviar. Para trocar o modelo, use `SACI_VOZ_MODELO` (ex.: `base`, mais rápido, ou `medium-q5_0`, mais preciso). Fora do `localhost`, o navegador só libera o microfone com HTTPS.
+
 ## Sem Docker (desenvolvimento)
 
 ```bash

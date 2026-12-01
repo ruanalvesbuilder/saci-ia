@@ -90,6 +90,8 @@ Botão de microfone no campo de mensagem: a pessoa fala, o texto aparece no camp
 | Web Speech API do navegador | — | Chrome manda o áudio para o Google | Não: tira o áudio da máquina sem a pessoa saber |
 | Whisper no navegador (transformers.js) | Apache-2.0 | No navegador | Depois, se o servidor não tiver CPU sobrando (download de ~75 MB) |
 
+**Status:** ✅ feito em 01/12/2026 (small-q5_1, ~2,3 s para uma frase em CPU).
+
 **Critério de pronto:** gravar até 60 s pelo microfone, `POST /api/transcrever` devolve o texto em pt-BR em até ~5 s para 10 s de fala em CPU, o texto vai para o campo (não envia sozinho), o áudio não é gravado em disco, e o botão some quando o serviço de voz não está no ar.
 
 ## Outras formas do Saci
