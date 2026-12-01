@@ -9,6 +9,7 @@ const listaFixados = document.getElementById('fixados');
 const listaRecentes = document.getElementById('recentes');
 const busca = document.getElementById('busca');
 const boasVindasModelo = conversa.querySelector('.boas-vindas').cloneNode(true);
+const tituloTopo = document.getElementById('titulo-conversa');
 
 const CHAVE = 'saci.conversas';
 const MAXIMO = 60; // conversas guardadas (as fixadas nunca são descartadas)
@@ -79,7 +80,7 @@ function icone(nome) {
     p.setAttribute('d', ICONES[nome]);
     p.setAttribute('fill', 'none');
     p.setAttribute('stroke', 'currentColor');
-    p.setAttribute('stroke-width', '1.8');
+    p.setAttribute('stroke-width', '1.7');
     p.setAttribute('stroke-linecap', 'round');
     p.setAttribute('stroke-linejoin', 'round');
     svg.append(p);
@@ -99,6 +100,12 @@ function linhaSaci() {
 
 function rolar(suave = true) {
     window.scrollTo({ top: document.body.scrollHeight, behavior: suave ? 'smooth' : 'auto' });
+}
+
+// Título da conversa aberta: na aba do navegador e no topo da tela.
+function titular(c) {
+    document.title = c ? `${c.titulo} · Saci IA` : 'Saci IA';
+    tituloTopo.textContent = c ? c.titulo : '';
 }
 
 function moeda(v) {
@@ -213,13 +220,12 @@ function abrir(c) {
     if (c) {
         conversa.replaceChildren();
         c.itens.forEach(desenharItem);
-        document.title = `${c.titulo} · Saci IA`;
         rolar(false);
     } else {
         mostrarInicio();
-        document.title = 'Saci IA';
         window.scrollTo({ top: 0 });
     }
+    titular(c);
     fecharLateralNoCelular();
     desenharLista();
     campo.focus();
@@ -255,7 +261,7 @@ function itemLista(c) {
         if (novo && novo.trim()) {
             c.titulo = tituloDe(novo);
             salvar();
-            if (c === atual) document.title = `${c.titulo} · Saci IA`;
+            if (c === atual) titular(c);
         }
     });
 
@@ -302,6 +308,10 @@ document.getElementById('fechar-lateral').addEventListener('click', () => {
     else corpo.classList.add('lateral-fechada');
 });
 document.getElementById('veu').addEventListener('click', () => corpo.classList.remove('lateral-aberta'));
+// Esc fecha a gaveta de conversas no celular.
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') corpo.classList.remove('lateral-aberta');
+});
 document.getElementById('novo-chat').addEventListener('click', () => abrir(null));
 busca.addEventListener('input', desenharLista);
 
@@ -313,7 +323,7 @@ async function enviar(texto) {
         atual = { id: novoId(), titulo: tituloDe(texto), fixada: false, atualizada: Date.now(), mensagens: [], itens: [] };
         conversas.unshift(atual);
         conversa.replaceChildren();
-        document.title = `${atual.titulo} · Saci IA`;
+        titular(atual);
     }
     const c = atual;
     const itemUser = { quem: 'user', texto };
@@ -392,7 +402,10 @@ fetch('/api/info')
     .then((info) => {
         document.getElementById('provedor').textContent = `${info.provedor} · ${info.modelo}`;
         const selo = document.getElementById('selo');
-        selo.textContent = info.local ? 'Dados na sua máquina' : 'IA externa: dados saem da máquina';
+        // Texto inteiro no computador; no celular o CSS mostra só a versão curta.
+        const aviso = info.local ? 'Dados na sua máquina' : 'IA externa: dados saem da máquina';
+        selo.replaceChildren(el('span', 'selo-longo', aviso), el('span', 'selo-curto', info.local ? '100% local' : 'IA externa'));
+        selo.title = aviso;
         if (!info.local) selo.classList.add('externo');
         if (info.voz) {
             ligarMicrofone({

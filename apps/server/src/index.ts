@@ -11,6 +11,7 @@ const ARQUIVOS: Record<string, [string, string]> = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
     '/microfone.js': ['microfone.js', 'text/javascript; charset=utf-8'],
+    '/tema.js': ['tema.js', 'text/javascript; charset=utf-8'],
     '/style.css': ['style.css', 'text/css; charset=utf-8'],
     '/logo/simbolo-claro.svg': ['logo/simbolo-claro.svg', 'image/svg+xml'],
     '/logo/simbolo-escuro.svg': ['logo/simbolo-escuro.svg', 'image/svg+xml'],
