@@ -2,7 +2,7 @@
 
 Ferramentas brasileiras para Node.js, **sem dependências**. Documentos, dinheiro, datas e consultas públicas do dia a dia no Brasil, num pacote só.
 
-Faz parte do [Saci IA](../../README.md), o assistente de IA brasileiro open source.
+Faz parte do [Saci IA](https://github.com/ruanalvesbuilder/saci-ia#readme), o assistente de IA brasileiro open source.
 
 ```bash
 npm install @saci-ia/ferramentas-br

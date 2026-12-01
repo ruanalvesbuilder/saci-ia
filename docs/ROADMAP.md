@@ -92,6 +92,16 @@ Botão de microfone no campo de mensagem: a pessoa fala, o texto aparece no camp
 
 **Critério de pronto:** gravar até 60 s pelo microfone, `POST /api/transcrever` devolve o texto em pt-BR em até ~5 s para 10 s de fala em CPU, o texto vai para o campo (não envia sozinho), o áudio não é gravado em disco, e o botão some quando o serviço de voz não está no ar.
 
+## Notícias e assuntos do momento (pedido em 01/12/2026)
+O Saci sabe o que está acontecendo agora, sem esperar o modelo ser atualizado.
+
+| Ferramenta | Fonte (sem chave, via RSS) | Critério de pronto |
+|---|---|---|
+| `buscar_noticias` | Google Notícias em pt-BR (`news.google.com/rss`, busca por tema) e Agência Brasil | "o que saiu sobre a reforma tributária hoje?" → 5 manchetes com veículo, data e link; resumo só do que veio na fonte |
+| `assuntos_do_momento` | Google Trends, em alta no Brasil (RSS diário) | "o que está bombando hoje?" → lista de assuntos com volume aproximado e uma notícia de cada |
+
+**Regras:** sempre mostrar a fonte e a data; nunca inventar notícia nem completar o que a fonte não diz; cache de alguns minutos para não abusar do serviço; confirmar os termos de uso de cada RSS antes de lançar. **Uso no negócio:** ideias de post e de promoção ligadas ao assunto do dia (Black Friday, jogo do Brasil, feriado).
+
 ## Outras formas do Saci
 - **Servidor MCP:** as ferramentas dentro do Claude Desktop, Cursor e outros agentes
 - **WhatsApp:** o mesmo chat atendendo pelo WhatsApp da empresa (integração Waxis)
