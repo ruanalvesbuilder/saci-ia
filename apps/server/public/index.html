@@ -91,10 +91,15 @@
             <form id="form" class="entrada">
                 <label for="texto" class="sr-only">Mensagem</label>
                 <textarea id="texto" rows="1" maxlength="4000" autocomplete="off" placeholder="Pergunte ao Saci: CNPJ, Pix, preço, feriado…" required></textarea>
+                <button type="button" id="microfone" class="microfone" aria-label="Falar em vez de digitar" title="Falar (até 60 s)" hidden>
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span id="tempo-gravacao" class="tempo-gravacao" aria-live="polite"></span>
+                </button>
                 <button type="submit" id="enviar" class="enviar" aria-label="Enviar">
                     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
             </form>
+            <p id="aviso" class="aviso" role="status" hidden></p>
             <p class="rodape">O Saci pode errar: confira valores importantes. Open source (MIT) · <a href="https://github.com/ruanalvesbuilder/saci-ia" target="_blank" rel="noopener">GitHub</a></p>
         </div>
     </main>

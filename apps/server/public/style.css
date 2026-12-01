@@ -160,3 +160,14 @@ body.lateral-fechada .marca-topo { display: flex; }
     .pix { flex-direction: column; align-items: flex-start; }
     .msg.user { max-width: 90%; }
 }
+
+/* Microfone */
+.microfone { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 20px; background: transparent; color: var(--sub); }
+.microfone:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.microfone[hidden] { display: none; }
+.microfone.gravando { color: #fff; background: var(--gorro); animation: pulsar 1.4s ease-in-out infinite; }
+.microfone.ouvindo { color: var(--gorro); }
+.tempo-gravacao { font-size: 13px; font-variant-numeric: tabular-nums; }
+.tempo-gravacao:empty { display: none; }
+@keyframes pulsar { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gorro) 25%, transparent); } }
+.aviso { margin: 8px 4px 0; font-size: 13px; color: var(--gorro); text-align: center; }
