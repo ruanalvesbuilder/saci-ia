@@ -11,4 +11,8 @@ export { analisarPlaca, validarPlaca, type Placa } from './placa.js';
 export { validarRenavam, validarPis, validarTituloEleitor, analisarTituloEleitor, type TituloEleitor } from './documentos.js';
 export { consultarBanco, type Banco } from './bancos.js';
 export { simularParcelamento, type Parcelamento } from './parcelamento.js';
+export { precoDeVenda, pontoDeEquilibrio, type PrecoDeVenda, type PontoDeEquilibrio } from './precificacao.js';
+export { decimoTerceiro, ferias, type DecimoTerceiro, type Ferias } from './trabalhista.js';
+export { linkWhatsApp } from './whatsapp.js';
+export { cotacaoMoeda, consultarTaxa, type Cotacao, type Taxa } from './mercado.js';
 export type { Opcoes } from './http.js';
