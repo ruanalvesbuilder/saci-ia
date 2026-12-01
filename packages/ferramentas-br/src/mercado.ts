@@ -1,4 +1,5 @@
 import { buscarJson, type Opcoes } from './http.js';
+import { somarDiasUteis } from './dias-uteis.js';
 import { isoData, lerData } from './util.js';
 
 export interface Cotacao {
@@ -20,7 +21,20 @@ interface RespostaCambio {
 export async function cotacaoMoeda(moeda: string, data?: string, opcoes: Opcoes = {}): Promise<Cotacao> {
     const m = String(moeda ?? '').trim().toUpperCase();
     if (!/^[A-Z]{3}$/.test(m)) throw new Error('Moeda inválida: use o código de 3 letras (USD, EUR, ARS...).');
-    const dia = data ? isoData(lerData(data)) : isoData(new Date());
+    if (data) return cotacaoDoDia(m, isoData(lerData(data)), opcoes);
+    // Sem data: a PTAX de hoje só sai à tarde; volta dia útil a dia útil até achar a última cotação.
+    let dia = isoData(new Date());
+    for (let tentativa = 0; ; tentativa++) {
+        try {
+            return await cotacaoDoDia(m, dia, opcoes);
+        } catch (erro) {
+            if (tentativa >= 5 || !(erro as Error).message.startsWith('Sem cotação')) throw erro;
+            dia = somarDiasUteis(dia, -1);
+        }
+    }
+}
+
+async function cotacaoDoDia(m: string, dia: string, opcoes: Opcoes): Promise<Cotacao> {
     const r = await buscarJson<RespostaCambio>(
         `https://brasilapi.com.br/api/cambio/v1/cotacao/${m}/${dia}`,
         opcoes,
