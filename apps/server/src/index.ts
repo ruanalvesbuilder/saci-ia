@@ -3,12 +3,14 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { responder, type Mensagem } from './agente.js';
 import { lerConfig } from './config.js';
+import { LIMITE_AUDIO, ehWav, transcrever, vozDisponivel } from './voz.js';
 
 const config = lerConfig();
 const PUBLICO = fileURLToPath(new URL('../public/', import.meta.url));
 const ARQUIVOS: Record<string, [string, string]> = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
+    '/microfone.js': ['microfone.js', 'text/javascript; charset=utf-8'],
     '/style.css': ['style.css', 'text/css; charset=utf-8'],
     '/logo/simbolo-claro.svg': ['logo/simbolo-claro.svg', 'image/svg+xml'],
     '/logo/simbolo-escuro.svg': ['logo/simbolo-escuro.svg', 'image/svg+xml'],
@@ -37,7 +39,7 @@ function enviar(res: ServerResponse, status: number, corpo: unknown) {
     res.end(JSON.stringify(corpo));
 }
 
-async function lerCorpo(req: IncomingMessage, limite = 64 * 1024): Promise<string> {
+async function lerBytes(req: IncomingMessage, limite: number): Promise<Buffer> {
     let tamanho = 0;
     const partes: Buffer[] = [];
     for await (const parte of req) {
@@ -45,7 +47,11 @@ async function lerCorpo(req: IncomingMessage, limite = 64 * 1024): Promise<strin
         if (tamanho > limite) throw new Error('Mensagem grande demais.');
         partes.push(parte as Buffer);
     }
-    return Buffer.concat(partes).toString('utf8');
+    return Buffer.concat(partes);
+}
+
+async function lerCorpo(req: IncomingMessage, limite = 64 * 1024): Promise<string> {
+    return (await lerBytes(req, limite)).toString('utf8');
 }
 
 function validarHistorico(valor: unknown): Mensagem[] {
@@ -68,7 +74,7 @@ const servidor = createServer(async (req, res) => {
             return res.end(req.method === 'HEAD' ? undefined : await readFile(PUBLICO + arquivo));
         }
         if (req.method === 'GET' && url.pathname === '/api/info') {
-            return enviar(res, 200, { provedor: config.provedor, modelo: config.modelo, local: config.provedor === 'ollama' });
+            return enviar(res, 200, { provedor: config.provedor, modelo: config.modelo, local: config.provedor === 'ollama', voz: await vozDisponivel(config.vozUrl) });
         }
         if (req.method === 'POST' && url.pathname === '/api/chat') {
             if (!dentroDoLimite(req.socket.remoteAddress ?? '?')) return enviar(res, 429, { erro: 'Muitas mensagens seguidas. Espere um minuto.' });
@@ -83,6 +89,23 @@ const servidor = createServer(async (req, res) => {
             } catch (erro) {
                 console.error(erro);
                 return enviar(res, 502, { erro: 'Não consegui falar com a IA. Confira se o provedor está rodando.' });
+            }
+        }
+        if (req.method === 'POST' && url.pathname === '/api/transcrever') {
+            if (!config.vozUrl) return enviar(res, 404, { erro: 'Microfone desligado neste servidor.' });
+            if (!dentroDoLimite(req.socket.remoteAddress ?? '?')) return enviar(res, 429, { erro: 'Muitos pedidos seguidos. Espere um minuto.' });
+            let audio: Buffer;
+            try {
+                audio = await lerBytes(req, LIMITE_AUDIO);
+            } catch {
+                return enviar(res, 413, { erro: 'Áudio longo demais: até 60 segundos.' });
+            }
+            if (!ehWav(audio)) return enviar(res, 400, { erro: 'Áudio inválido: envie WAV.' });
+            try {
+                return enviar(res, 200, { texto: await transcrever(new Uint8Array(audio), config.vozUrl) });
+            } catch (erro) {
+                console.error(erro);
+                return enviar(res, 502, { erro: 'Não consegui entender o áudio agora. Tente de novo ou digite.' });
             }
         }
         enviar(res, 404, { erro: 'Não encontrado.' });

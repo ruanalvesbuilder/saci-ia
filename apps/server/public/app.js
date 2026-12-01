@@ -1,4 +1,6 @@
 // Chat do Saci IA. As conversas ficam só neste navegador (localStorage); nada é salvo no servidor.
+import { ligarMicrofone } from './microfone.js';
+
 const conversa = document.getElementById('conversa');
 const form = document.getElementById('form');
 const campo = document.getElementById('texto');
@@ -392,6 +394,24 @@ fetch('/api/info')
         const selo = document.getElementById('selo');
         selo.textContent = info.local ? 'Dados na sua máquina' : 'IA externa: dados saem da máquina';
         if (!info.local) selo.classList.add('externo');
+        if (info.voz) {
+            ligarMicrofone({
+                botao: document.getElementById('microfone'),
+                tempo: document.getElementById('tempo-gravacao'),
+                campo,
+                aoTexto: (t) => {
+                    campo.value = campo.value.trim() ? `${campo.value.trim()} ${t}` : t;
+                    ajustarAltura();
+                    campo.focus();
+                },
+                aoErro: (m) => {
+                    const aviso = document.getElementById('aviso');
+                    aviso.textContent = m;
+                    aviso.hidden = false;
+                    setTimeout(() => (aviso.hidden = true), 5000);
+                },
+            });
+        }
     })
     .catch(() => {});
 
