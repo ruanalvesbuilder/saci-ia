@@ -53,3 +53,21 @@ test('link entre < > que veio da ferramenta fica sem os sinais', async () => {
     assert.equal(removerLinksInventados('Link: <https://wa.me/5566998765432?text=oi>', fontes), 'Link: https://wa.me/5566998765432?text=oi');
     assert.equal(removerLinksInventados('Link: <https://inventado.com/x>', fontes), 'Link:');
 });
+
+test('personalidade v2: fala como sócio, sem frases de robô', async () => {
+    const { SISTEMA, tirarJeitoDeRobo } = await import('../src/agente.js');
+    assert.match(SISTEMA, /PENSAR COMO SÓCIO/);
+    assert.match(SISTEMA, /WhatsApp/);
+    assert.equal(tirarJeitoDeRobo('Claro! o preço fica em R$ 12,00.'), 'O preço fica em R$ 12,00.');
+    assert.equal(tirarJeitoDeRobo('Certamente, vou gerar.'), 'Vou gerar.');
+    assert.equal(tirarJeitoDeRobo('Ótimo! O Pix tá pronto.'), 'O Pix tá pronto.');
+    assert.equal(tirarJeitoDeRobo('Pronto, Pix gerado.\nEspero ter ajudado! 😊'), 'Pronto, Pix gerado.');
+    assert.equal(tirarJeitoDeRobo('Claramente dá lucro.'), 'Claramente dá lucro.');
+    assert.equal(tirarJeitoDeRobo('Opa! Bora lá.'), 'Opa! Bora lá.');
+});
+
+test('tira marcador técnico que o modelo escreve no lugar do QR', async () => {
+    const { tirarJeitoDeRobo } = await import('../src/agente.js');
+    assert.equal(tirarJeitoDeRobo('Fechou! O Pix tá aí embaixo:\n\npix_qr_code\n\nSó mandar.'), 'Fechou! O Pix tá aí embaixo:\n\nSó mandar.');
+    assert.equal(tirarJeitoDeRobo('Use o e_mail certo.'), 'Use o e_mail certo.');
+});
