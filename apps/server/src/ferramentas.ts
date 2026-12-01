@@ -1,4 +1,17 @@
-import { consultarCep, consultarCnpj, gerarPix } from '@saci-ia/ferramentas-br';
+import {
+    analisarPlaca,
+    analisarTelefone,
+    analisarTituloEleitor,
+    consultarCep,
+    consultarCnpj,
+    formatarCnpj,
+    formatarCpf,
+    gerarPix,
+    validarCnpj,
+    validarCpf,
+    validarPis,
+    validarRenavam,
+} from '@saci-ia/ferramentas-br';
 import QRCode from 'qrcode';
 import type { Config } from './config.js';
 
@@ -48,9 +61,46 @@ export const DEFINICOES: DefinicaoFerramenta[] = [
             },
         },
     },
+    {
+        type: 'function',
+        function: {
+            name: 'validar_documento',
+            description:
+                'Confere se um documento brasileiro é válido (dígitos verificadores) e devolve formatado: CPF, CNPJ, PIS/PASEP, título de eleitor, RENAVAM, placa de veículo ou telefone. Não consulta cadastro de pessoas.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    tipo: { type: 'string', enum: ['cpf', 'cnpj', 'pis', 'titulo_eleitor', 'renavam', 'placa', 'telefone'] },
+                    valor: { type: 'string', description: 'O número ou texto do documento, com ou sem máscara' },
+                },
+                required: ['tipo', 'valor'],
+            },
+        },
+    },
 ];
 
 type Args = Record<string, unknown>;
+
+function validarDocumento(tipo: string, valor: string): Record<string, unknown> {
+    switch (tipo) {
+        case 'cpf':
+            return validarCpf(valor) ? { valido: true, formatado: formatarCpf(valor) } : { valido: false };
+        case 'cnpj':
+            return validarCnpj(valor) ? { valido: true, formatado: formatarCnpj(valor) } : { valido: false };
+        case 'pis':
+            return { valido: validarPis(valor) };
+        case 'titulo_eleitor':
+            return analisarTituloEleitor(valor) as unknown as Record<string, unknown>;
+        case 'renavam':
+            return { valido: validarRenavam(valor) };
+        case 'placa':
+            return { valido: true, ...analisarPlaca(valor) };
+        case 'telefone':
+            return { valido: true, ...analisarTelefone(valor) };
+        default:
+            throw new Error(`Tipo de documento desconhecido: ${tipo}`);
+    }
+}
 const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 /** Executa uma ferramenta. Devolve o texto para a IA e, quando houver, o cartão para a tela. */
@@ -79,6 +129,19 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
                 resultado: JSON.stringify({ gerado: true, valor: valor ?? null, descricao: descricao ?? null }),
                 cartao: { tipo: 'pix', dados: { codigo, qr, valor: valor ?? null, descricao: descricao ?? null } },
             };
+        }
+        if (nome === 'validar_documento') {
+            const tipo = String(args.tipo ?? '');
+            const valor = String(args.valor ?? '');
+            let resultado: Record<string, unknown>;
+            try {
+                resultado = validarDocumento(tipo, valor);
+            } catch (erro) {
+                // Placa e telefone explicam o motivo quando não são válidos.
+                if (tipo === 'placa' || tipo === 'telefone') resultado = { valido: false, motivo: (erro as Error).message };
+                else throw erro;
+            }
+            return { resultado: JSON.stringify({ tipo, ...resultado }) };
         }
         return { resultado: `Ferramenta desconhecida: ${nome}` };
     } catch (erro) {
