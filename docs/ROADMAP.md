@@ -67,3 +67,69 @@ Entrega: biblioteca 0.2.0, ferramentas ligadas no chat, testes e GitHub Actions 
 ## Método
 
 Ciclos EADP: mapear → planejar → executar → auditar → homologar. Cada ciclo fecha com relatório e teste prático antes do próximo.
+
+## Caixa de ferramentas (depois da v1, uma por vez)
+| Tema | Ferramentas |
+|---|---|
+| Empresa | Sócios (QSA), Simples Nacional sim/não, busca de CNAE por descrição |
+| Dinheiro | Ler boleto (linha digitável), cotação de moedas, Selic/IPCA, correção de valores |
+| Contas | Preço de venda e margem, ponto de equilíbrio, juros de parcelamento, simulador CBS/IBS (Reforma) |
+| Logística | Distância entre cidades, rastreio Correios, frete |
+| Trabalho | Validar CPF, férias, 13º, rescisão simples |
+| Calendário | Feriados nacionais/municipais, dias úteis, prazos |
+| Documentos | Ler NF (XML/PDF), gerar recibo e orçamento em PDF |
+| Comunicação | Link de WhatsApp com mensagem, QR Code de link |
+| Praxis | Ferramentas da biblioteca Praxis (DRE, precificação) quando o repositório for compartilhado |
+
+## Outras formas do Saci
+- **Servidor MCP:** as ferramentas dentro do Claude Desktop, Cursor e outros agentes
+- **WhatsApp:** o mesmo chat atendendo pelo WhatsApp da empresa (integração Waxis)
+
+## Ferramentas oficiais do governo (prioridade, pesquisado em 30/11/2026)
+| Ferramenta | O que o Saci faz com ela | Fonte |
+|---|---|---|
+| **Calculadora de Tributos da Receita** (CBS, IBS, IS) — código aberto (MIT) no GitHub desde nov/2026, roda local em Docker | "Quanto de CBS/IBS vai no meu produto de R$ 1.000?" com o cálculo oficial | gov.br/receitafederal + GitHub da Receita |
+| **NFS-e Nacional** (API do Emissor Nacional) | "Emite a nota do serviço de R$ 500 para a empresa X" (via projeto Lobisomem) | gov.br/nfse |
+| **Compras.gov.br — API de dados abertos** + PNCP | Radar de licitações: "tem licitação de limpeza em MT esta semana?" | gov.br/compras |
+| **ObrasGov.br — API pública** | Obras da região (cruza com o Boiúna) | api-publica.obrasgov.gestao.gov.br |
+| **Dados abertos do Pix (Banco Central)** | Estatísticas do Pix para conteúdo e análise de mercado | dadosabertos.bcb.gov.br |
+| **Pix Automático** (desde jun/2025) | Explicar e, depois, criar cobranças recorrentes via banco/PSP parceiro | Banco Central (integração exige PSP) |
+
+## Visão de negócio (o Saci como sócio esperto)
+- **Precificação com imposto:** custo + margem + imposto do regime (MEI/Simples) + CBS/IBS
+- **Radar de licitações:** vender para o governo no seu ramo e região, com alerta semanal
+- **Checar fornecedor/cliente** antes de fechar: CNPJ ativo, tempo de empresa, atividade
+- **Calendário fiscal:** DAS, 13º, férias, feriados e datas de venda (Dia das Mães, Black Friday)
+- **Documentos:** orçamento, recibo e contrato simples em PDF
+- **Rotinas:** "toda segunda me manda licitações novas e meu resumo de caixa"
+- **Memória da empresa:** dados do negócio (CNPJ, regime, produtos, preços) guardados localmente para respostas sob medida
+
+## Modo consultor: o Saci que entende de lei e de negócio (prioridade depois da v1)
+Decisão (30/11/2026): sem prospecção e sem gestão de caixa. O foco é responder perguntas difíceis de quem quer empreender no Brasil, **dentro da lei e com fonte**.
+
+**Exemplos de pergunta**
+- "Como ganho dinheiro importando do Paraguai? Como pago menos imposto, dentro da lei?"
+- "Vale mais a pena ser MEI, Simples ou Lucro Presumido para o meu caso?"
+- "Posso vender na internet para outro estado? Que imposto pago?"
+- "O que muda para mim com a CBS em 2027?"
+- "Preciso de alvará para trabalhar em casa?"
+- "Como contratar alguém sem risco trabalhista?"
+
+**Como responde**
+1. Resposta direta em português simples
+2. **O caminho legal** (regimes, enquadramentos, benefícios previstos em lei) e **os riscos**
+3. **Fonte oficial** com link e artigo (lei, instrução normativa, resolução) e a data da consulta
+4. "Confirme com seu contador/advogado antes de agir" quando houver decisão de dinheiro
+
+**Como funciona por dentro**
+- **Base de conhecimento oficial (RAG):** leis e normas baixadas de fontes oficiais (Planalto, Receita Federal, Simples Nacional, CGSN, Siscomex, Sebrae para guias práticos), quebradas em trechos e consultadas a cada pergunta
+- **Busca na web restrita a sites oficiais** (gov.br) para o que mudou depois da base
+- **Calculadora de Tributos da Receita** para contas de CBS/IBS
+- **Simuladores próprios:** comparação MEI × Simples × Presumido; custo de importação (produto + frete + impostos)
+
+**Regras (no prompt e nos testes)**
+- Planejamento tributário **legal** (elisão) sim; sonegação, contrabando, descaminho, "nota fria", laranja: **não**, e explica o risco
+- Nunca inventar lei ou número: sem fonte, diz que não encontrou
+- Mostrar a data da norma (lei muda)
+
+**Primeiro tema sugerido:** importação do Paraguai para pequenas empresas — existe um regime específico para isso (o Regime de Tributação Unificada, RTU — confirmar regras e limites atuais na base oficial antes de publicar).
