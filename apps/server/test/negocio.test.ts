@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFINICOES, executar } from '../src/ferramentas.js';
+import { SISTEMA } from '../src/agente.js';
+import { lerConfig } from '../src/config.js';
+
+const config = lerConfig({ SACI_PROVEDOR: 'ollama' });
+const json = async (nome: string, args: Record<string, unknown>, f?: typeof fetch) => JSON.parse((await executar(nome, args, config, f)).resultado);
+
+test('chat tem 14 ferramentas', () => {
+    assert.equal(DEFINICOES.length, 14);
+});
+
+test('calcular_preco: preço de venda e ponto de equilíbrio', async () => {
+    assert.equal((await json('calcular_preco', { acao: 'preco', custo: 80, margem: 40 })).preco, 133.33);
+    assert.equal((await json('calcular_preco', { acao: 'equilibrio', custos_fixos: 5000, preco_unitario: 50, custo_variavel: 30 })).unidades, 250);
+});
+
+test('calcular_trabalhista: 13º e férias', async () => {
+    assert.equal((await json('calcular_trabalhista', { tipo: 'decimo_terceiro', salario: 3000, meses: 5 })).bruto, 1250);
+    assert.equal((await json('calcular_trabalhista', { tipo: 'ferias', salario: 3000 })).bruto, 4000);
+});
+
+test('link_whatsapp e indicadores', async () => {
+    assert.equal((await json('link_whatsapp', { telefone: '66998765432', mensagem: 'oi' })).link, 'https://wa.me/5566998765432?text=oi');
+    const f = (async () => new Response(JSON.stringify({ nome: 'CDI', valor: 14.9 }), { status: 200 })) as unknown as typeof fetch;
+    assert.deepEqual(await json('indicadores', { tipo: 'cdi' }, f), { nome: 'CDI', valor: 14.9 });
+});
+
+test('personalidade v1 no prompt de sistema', () => {
+    assert.match(SISTEMA, /Você é o Saci/);
+    assert.match(SISTEMA, /nunca movimenta dinheiro/);
+    assert.match(SISTEMA, /Não finja ser humano/);
+});

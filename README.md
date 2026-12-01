@@ -28,6 +28,13 @@ O Saci IA não é um chatbot traduzido. Ele já vem sabendo trabalhar no Brasil:
 | "Escreve R$ 1.234,56 por extenso" | Valor por extenso para recibo e contrato |
 | "Quanto fica 1.000 em 12x com 2% ao mês?" | Parcelamento pela tabela Price |
 | "Qual banco é o 260?" | Bancos pelo código de compensação |
+| "Quem são os sócios dessa empresa? Ela é do Simples?" | CNPJ com quadro de sócios, Simples, MEI e porte |
+| "Meu custo é R$ 80, quanto cobro com 40% de margem e 6% de imposto?" | Preço de venda e ponto de equilíbrio |
+| "Quanto dá o 13º de quem ganha R$ 3.000 e entrou em agosto?" | 13º e férias (valores brutos) |
+| "Faz um link de WhatsApp pro meu cliente pedir orçamento" | Link wa.me com mensagem pronta |
+| "Quanto tá o dólar? E a Selic?" | Cotação PTAX do Banco Central, Selic, CDI e IPCA |
+
+O jeito de falar do Saci está em [docs/PERSONALIDADE.md](docs/PERSONALIDADE.md).
 
 Tudo isso vem da biblioteca [`@saci-ia/ferramentas-br`](packages/ferramentas-br/README.md), sem dependências e quase toda sem internet. Dá para usar em qualquer projeto Node.
 

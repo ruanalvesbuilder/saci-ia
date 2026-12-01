@@ -10,7 +10,7 @@
     "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js"
   },
   "dependencies": {
-    "@saci-ia/ferramentas-br": "0.2.0",
+    "@saci-ia/ferramentas-br": "0.3.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": { "typescript": "^5.6.0", "@types/node": "^22.0.0", "@types/qrcode": "^1.5.5" }

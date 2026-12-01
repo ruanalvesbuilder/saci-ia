@@ -25,6 +25,12 @@ npm install @saci-ia/ferramentas-br
 | RENAVAM, PIS/PASEP, título de eleitor | `validarRenavam`, `validarPis`, `analisarTituloEleitor` | não |
 | Bancos | `consultarBanco` | sim |
 | Parcelamento (tabela Price) | `simularParcelamento` | não |
+| Preço de venda e ponto de equilíbrio | `precoDeVenda`, `pontoDeEquilibrio` | não |
+| 13º salário e férias (brutos) | `decimoTerceiro`, `ferias` | não |
+| Link de WhatsApp | `linkWhatsApp` | não |
+| Cotação de moedas (PTAX) e Selic, CDI, IPCA | `cotacaoMoeda`, `consultarTaxa` | sim |
+
+`consultarCnpj` também traz os **sócios (QSA)**, se a empresa é do **Simples** ou **MEI**, o porte e o capital social.
 
 ## Exemplos
 
@@ -55,6 +61,14 @@ analisarTelefone('+55 (66) 99876-5432');  // { tipo: 'celular', uf: 'MT', e164: 
 analisarPlaca('ABC-1234').mercosul;       // 'ABC1C34'
 
 simularParcelamento(1000, 12, 2);         // { parcela: 94.56, total: 1134.72, juros: 134.72, ... }
+
+precoDeVenda(100, 30, 6);                 // { preco: 156.25, lucro: 46.88, imposto: 9.38, markup: 1.56, ... }
+pontoDeEquilibrio(5000, 50, 30);          // { unidades: 250, faturamento: 12500, ... }
+decimoTerceiro(3000, 5).bruto;            // 1250
+ferias(3000, 20, 10).bruto;               // 4000 (20 dias + 1/3 + 10 dias vendidos)
+linkWhatsApp('(66) 99876-5432', 'Olá!');  // 'https://wa.me/5566998765432?text=Ol%C3%A1!'
+await cotacaoMoeda('USD', '2026-11-27');  // { compra, venda, horario } (PTAX de fechamento)
+await consultarTaxa('selic');             // { nome: 'SELIC', valor: ... } (% ao ano)
 ```
 
 As consultas usam a [BrasilAPI](https://brasilapi.com.br) (pública, sem chave). O Pix é gerado localmente, seguindo o manual do BR Code do Banco Central: a biblioteca **não movimenta dinheiro** nem acessa banco. O boleto é só lido e conferido, nunca pago.
