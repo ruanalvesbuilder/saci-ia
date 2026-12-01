@@ -46,3 +46,10 @@ test('apaga link inventado e mantém link que veio da ferramenta', async () => {
     assert.equal(removerLinksInventados('Seu QR: https://example.com/qr.png\nPronto.', fontes), 'Seu QR:\nPronto.');
     assert.equal(removerLinksInventados('Abra https://wa.me/5566998765432?text=oi', fontes), 'Abra https://wa.me/5566998765432?text=oi');
 });
+
+test('link entre < > que veio da ferramenta fica sem os sinais', async () => {
+    const { removerLinksInventados } = await import('../src/agente.js');
+    const fontes = '{"link":"https://wa.me/5566998765432?text=oi"}';
+    assert.equal(removerLinksInventados('Link: <https://wa.me/5566998765432?text=oi>', fontes), 'Link: https://wa.me/5566998765432?text=oi');
+    assert.equal(removerLinksInventados('Link: <https://inventado.com/x>', fontes), 'Link:');
+});
