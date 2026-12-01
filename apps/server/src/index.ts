@@ -2,15 +2,23 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { responder, type Mensagem } from './agente.js';
+import { join, resolve } from 'node:path';
+import { configComAjustes, configPublica, lerAjustes, montarAjustes, salvarAjustes, senhaAdmin, senhaConfere, testarConexao } from './ajustes.js';
 import { lerConfig } from './config.js';
 import { LIMITE_AUDIO, ehWav, transcrever, vozDisponivel } from './voz.js';
 
-const config = lerConfig();
+// Configurações da tela (dados/ajustes.json) valem por cima do .env.
+const DADOS = resolve(process.env.SACI_DADOS || 'dados');
+const ARQUIVO_AJUSTES = join(DADOS, 'ajustes.json');
+let config = configComAjustes(process.env, lerAjustes(ARQUIVO_AJUSTES));
+const ADMIN = senhaAdmin(DADOS, process.env);
+if (ADMIN.gerada) console.log(`Senha de administração (para a tela de Configurações): ${ADMIN.senha} — troque definindo SACI_ADMIN_SENHA no .env.`);
 const PUBLICO = fileURLToPath(new URL('../public/', import.meta.url));
 const ARQUIVOS: Record<string, [string, string]> = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
     '/microfone.js': ['microfone.js', 'text/javascript; charset=utf-8'],
+    '/configuracoes.js': ['configuracoes.js', 'text/javascript; charset=utf-8'],
     '/tema.js': ['tema.js', 'text/javascript; charset=utf-8'],
     '/style.css': ['style.css', 'text/css; charset=utf-8'],
     '/logo/simbolo-claro.svg': ['logo/simbolo-claro.svg', 'image/svg+xml'],
@@ -108,6 +116,24 @@ const servidor = createServer(async (req, res) => {
                 console.error(erro);
                 return enviar(res, 502, { erro: 'Não consegui entender o áudio agora. Tente de novo ou digite.' });
             }
+        }
+        if (req.method === 'GET' && url.pathname === '/api/config') return enviar(res, 200, configPublica(config));
+        if (req.method === 'POST' && (url.pathname === '/api/config' || url.pathname === '/api/config/testar' || url.pathname === '/api/config/entrar')) {
+            if (!dentroDoLimite(req.socket.remoteAddress ?? '?')) return enviar(res, 429, { erro: 'Muitas tentativas. Espere um minuto.' });
+            if (!senhaConfere(req.headers['x-saci-senha'], ADMIN.senha)) return enviar(res, 401, { erro: 'Senha de administração incorreta.' });
+            if (url.pathname === '/api/config/entrar') return enviar(res, 200, { ok: true });
+            let ajustes;
+            try {
+                ajustes = montarAjustes(JSON.parse(await lerCorpo(req)), config, process.env);
+            } catch (erro) {
+                return enviar(res, 400, { erro: (erro as Error).message });
+            }
+            const candidata = lerConfig({ ...process.env, ...ajustes });
+            if (url.pathname === '/api/config/testar') return enviar(res, 200, await testarConexao(candidata));
+            salvarAjustes(ARQUIVO_AJUSTES, ajustes);
+            config = candidata;
+            console.log(`Configurações atualizadas pela tela: ${config.provedor} · ${config.modelo}`);
+            return enviar(res, 200, configPublica(config));
         }
         enviar(res, 404, { erro: 'Não encontrado.' });
     } catch (erro) {
