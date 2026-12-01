@@ -1,4 +1,14 @@
 export { validarCnpj, formatarCnpj, limparCnpj, consultarCnpj, type Empresa } from './cnpj.js';
 export { validarCep, limparCep, consultarCep, type Endereco } from './cep.js';
 export { gerarPix, crc16, type DadosPix } from './pix.js';
+export { validarCpf, formatarCpf, limparCpf } from './cpf.js';
+export { feriadosNacionais, feriadoNaData, pascoa, type Feriado } from './feriados.js';
+export { ehDiaUtil, proximoDiaUtil, somarDiasUteis, contarDiasUteis } from './dias-uteis.js';
+export { numeroPorExtenso, valorPorExtenso } from './extenso.js';
+export { lerBoleto, codigoBarrasParaLinha, montarCodigoBarras, modulo10, modulo11Boleto, type Boleto } from './boleto.js';
+export { analisarTelefone, validarTelefone, ufDoDdd, type Telefone } from './telefone.js';
+export { analisarPlaca, validarPlaca, type Placa } from './placa.js';
+export { validarRenavam, validarPis, validarTituloEleitor, analisarTituloEleitor, type TituloEleitor } from './documentos.js';
+export { consultarBanco, type Banco } from './bancos.js';
+export { simularParcelamento, type Parcelamento } from './parcelamento.js';
 export type { Opcoes } from './http.js';
