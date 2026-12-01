@@ -78,7 +78,6 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 
 /* Cartões */
 .cartao { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px 18px; box-shadow: var(--sombra); max-width: 560px; position: relative; overflow: hidden; }
-.cartao::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: linear-gradient(var(--gorro), var(--gorro-2)); }
 .cartao h3 { margin: 0; font-size: 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .cartao p { margin: 5px 0 0; font-size: 13.5px; color: var(--sub); }
 .tag { font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--mata-bg); color: var(--mata); }
@@ -131,7 +130,7 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 .lateral-nota { font-size: 11.5px; color: var(--sub); margin: 0 8px; }
 .veu { display: none; }
 .alternar, .marca-topo { display: none; }
-body { padding-left: var(--lateral); transition: padding-left .2s ease; }
+body { padding-left: var(--lateral); }
 .fundo { left: var(--lateral); }
 body.lateral-fechada { padding-left: 0; }
 body.lateral-fechada .lateral { transform: translateX(-100%); }
