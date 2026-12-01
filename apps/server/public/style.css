@@ -187,13 +187,24 @@ body.lateral-fechada .marca-topo { display: flex; }
 .msg.user { align-self: flex-end; max-width: min(80%, 560px); padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--preenchimento-2); animation: surgir .4s var(--suave) both; }
 .msg.erro { padding: 10px 14px; border-radius: 14px; font-size: 15px; color: var(--gorro-texto); background: var(--gorro-suave); }
 
-/* Pensando: três pontos girando como um redemoinho */
+/* Pensando: o Saci pulando num pé só */
+.saci-pulando { flex: none; overflow: visible; color: var(--fg); }
+.saci-pulando .corpo { transform-box: fill-box; transform-origin: 50% 100%; animation: pulo .72s cubic-bezier(.3, 0, .3, 1) infinite; }
+.saci-pulando .gorro { fill: var(--gorro); transform-box: fill-box; transform-origin: 20% 100%; animation: balanca .72s ease-in-out infinite; }
+.saci-pulando .aba { fill: none; stroke: var(--gorro); stroke-width: 1.6; stroke-linecap: round; }
+.saci-pulando .cabeca { fill: currentColor; }
+.saci-pulando .membros, .saci-pulando .cachimbo { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.saci-pulando .membros { stroke-width: 3.2; }
+.saci-pulando .cachimbo { stroke-width: 1.3; opacity: .8; }
+.saci-pulando .sombra { fill: currentColor; opacity: .16; transform-box: fill-box; transform-origin: center; animation: sombra .72s cubic-bezier(.3, 0, .3, 1) infinite; }
+@keyframes pulo {
+    0%, 100% { transform: translateY(0) scale(1.07, .9); }
+    18%, 82% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-9px) scale(.96, 1.05); }
+}
+@keyframes sombra { 50% { transform: scale(.5); opacity: .07; } }
+@keyframes balanca { 50% { transform: rotate(-7deg); } }
 .pensando { display: inline-flex; align-items: center; gap: 10px; min-height: 26px; color: var(--sub); font-size: 14.5px; }
-.redemoinho { position: relative; width: 20px; height: 20px; animation: girar 1.1s linear infinite; }
-.redemoinho i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--gorro); }
-.redemoinho i:nth-child(1) { top: 0; left: 7px; }
-.redemoinho i:nth-child(2) { bottom: 1px; left: 0; opacity: .6; }
-.redemoinho i:nth-child(3) { bottom: 1px; right: 0; opacity: .3; }
 
 /* ---------- Cartões ---------- */
 .cartao { width: 100%; max-width: 520px; padding: 18px 20px; border-radius: 20px; background: var(--superficie); box-shadow: 0 0 0 1px var(--linha), var(--sombra); }
