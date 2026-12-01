@@ -34,9 +34,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); -webkit-font-smoothin
 /* Topo */
 .topo { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(12px); }
 .marca { text-decoration: none; color: var(--fg); display: flex; align-items: center; gap: 10px; }
-.marca img { height: 34px; width: auto; }
-.marca-nome { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
-.marca-ia { margin-left: 4px; color: var(--gorro); }
+.marca img { display: block; height: 36px; width: auto; }
 .topo-info { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .pilula { font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--borda); color: var(--sub); background: var(--card); white-space: nowrap; }
 .selo { color: var(--mata); background: var(--mata-bg); border-color: transparent; }
@@ -62,8 +60,9 @@ button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px sol
 
 /* Mensagens */
 .linha { display: flex; gap: 12px; align-items: flex-start; animation: surgir .25s ease both; }
-.avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #fff; background: linear-gradient(140deg, var(--gorro), var(--gorro-2)); box-shadow: 0 4px 12px color-mix(in srgb, var(--gorro) 35%, transparent); }
-.avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/* Avatar: o símbolo do Saci (gorro + balão) num círculo da cor do cartão. */
+.avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--borda); background: var(--card) url("/logo/simbolo-claro.svg") center / 22px no-repeat; box-shadow: var(--sombra); }
+@media (prefers-color-scheme: dark) { .avatar { background-image: url("/logo/simbolo-escuro.svg"); } }
 .bloco { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
 .msg { line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15.5px; }
 .msg.user { align-self: flex-end; max-width: 80%; background: var(--bg-2); padding: 11px 16px; border-radius: 20px 20px 6px 20px; }

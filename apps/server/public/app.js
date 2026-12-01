@@ -15,7 +15,7 @@ function el(tag, classe, texto) {
 // Resposta do Saci: avatar à esquerda e um bloco com cartões e texto.
 function linhaSaci() {
     const linha = el('div', 'linha');
-    const avatar = el('div', 'avatar', 'S');
+    const avatar = el('div', 'avatar');
     avatar.setAttribute('aria-hidden', 'true');
     const bloco = el('div', 'bloco');
     linha.append(avatar, bloco);
