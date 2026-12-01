@@ -188,22 +188,7 @@ body.lateral-fechada .marca-topo { display: flex; }
 .msg.erro { padding: 10px 14px; border-radius: 14px; font-size: 15px; color: var(--gorro-texto); background: var(--gorro-suave); }
 
 /* Pensando: o Saci pulando num pé só */
-.saci-pulando { flex: none; overflow: visible; color: var(--fg); }
-.saci-pulando .corpo { transform-box: fill-box; transform-origin: 50% 100%; animation: pulo .72s cubic-bezier(.3, 0, .3, 1) infinite; }
-.saci-pulando .gorro { fill: var(--gorro); transform-box: fill-box; transform-origin: 20% 100%; animation: balanca .72s ease-in-out infinite; }
-.saci-pulando .aba { fill: none; stroke: var(--gorro); stroke-width: 1.6; stroke-linecap: round; }
-.saci-pulando .cabeca { fill: currentColor; }
-.saci-pulando .membros, .saci-pulando .cachimbo { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
-.saci-pulando .membros { stroke-width: 3.2; }
-.saci-pulando .cachimbo { stroke-width: 1.3; opacity: .8; }
-.saci-pulando .sombra { fill: currentColor; opacity: .16; transform-box: fill-box; transform-origin: center; animation: sombra .72s cubic-bezier(.3, 0, .3, 1) infinite; }
-@keyframes pulo {
-    0%, 100% { transform: translateY(0) scale(1.07, .9); }
-    18%, 82% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-9px) scale(.96, 1.05); }
-}
-@keyframes sombra { 50% { transform: scale(.5); opacity: .07; } }
-@keyframes balanca { 50% { transform: rotate(-7deg); } }
+.saci-pulando { flex: none; width: 56px; height: 56px; margin: -14px -4px -14px -8px; }
 .pensando { display: inline-flex; align-items: center; gap: 10px; min-height: 26px; color: var(--sub); font-size: 14.5px; }
 
 /* ---------- Cartões ---------- */

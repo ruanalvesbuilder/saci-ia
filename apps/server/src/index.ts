@@ -26,6 +26,8 @@ const ARQUIVOS: Record<string, [string, string]> = {
     '/logo/horizontal-claro.svg': ['logo/horizontal-claro.svg', 'image/svg+xml'],
     '/logo/horizontal-escuro.svg': ['logo/horizontal-escuro.svg', 'image/svg+xml'],
     '/logo/favicon-32.png': ['logo/favicon-32.png', 'image/png'],
+    '/logo/carregando-claro.svg': ['logo/carregando-claro.svg', 'image/svg+xml'],
+    '/logo/carregando-escuro.svg': ['logo/carregando-escuro.svg', 'image/svg+xml'],
 };
 const SEGURANCA = {
     'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'",

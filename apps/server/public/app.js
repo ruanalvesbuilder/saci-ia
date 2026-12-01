@@ -88,17 +88,10 @@ function icone(nome) {
     return svg;
 }
 
-// Silhueta do Saci pulando num pé só (gorro vermelho), no lugar do "pensando". Animação no CSS.
-const SACI_PULANDO = `<svg class="saci-pulando" viewBox="0 0 40 52" width="28" height="36" aria-hidden="true">
-  <ellipse class="sombra" cx="20" cy="49" rx="7" ry="1.8"/>
-  <g class="corpo">
-    <path class="gorro" d="M16 14.6C15.5 9.6 18 6.3 22 5.5 18.4 5.2 14.6 6.5 11.6 9.4 14.8 3.6 21.8 2 25.4 6 27.6 8.4 27.6 11.6 26.6 14.6Z"/>
-    <path class="aba" d="M15.2 14.8Q21 16.4 27.2 14.8"/>
-    <circle class="cabeca" cx="21" cy="18" r="5"/>
-    <path class="cachimbo" d="M25.6 19.6l3.6.8m0 0v-2.2h2.2v2.6c0 .9-.8 1.6-1.7 1.4"/>
-    <path class="membros" d="M21 23v10.5M21 33.5l.6 10.2h3.4M21 26l-5.6 4.6M21 26l6-3.4"/>
-  </g>
-</svg>`;
+// O Saci pulando (arte do mascote, docs/marca/mascote), no lugar do "pensando". A animação está dentro do SVG.
+const SACI_PULANDO =
+    '<img class="saci-pulando no-claro" src="/logo/carregando-claro.svg" width="56" height="56" alt="">' +
+    '<img class="saci-pulando no-escuro" src="/logo/carregando-escuro.svg" width="56" height="56" alt="">';
 
 // Frases de espera, no jeito do Saci (a 1ª aparece logo; as outras se revezam).
 const ESPERA = [

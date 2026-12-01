@@ -146,7 +146,7 @@ Assistentes como o OpenClaw têm uma identidade viva, animada; o Saci também pr
 
 | Item | Critério de pronto |
 |---|---|
-| **Silhueta do Saci pulando** no lugar do "pensando" | ✅ provisória (01/12): desenho simples em SVG pulando num pé só; **a arte final vem do Ruan** e substitui o desenho em `SACI_PULANDO` (app.js). Parado com `prefers-reduced-motion` |
+| **Silhueta do Saci pulando** no lugar do "pensando" | ✅ arte do mascote (pacote em `docs/marca/mascote`): `carregando.svg` em silhueta, claro e escuro, salto e fumaça em loop de 1,2 s; parado com `prefers-reduced-motion` |
 | Frases de espera no jeito do Saci | ✅ "Calma aí, tô desenrolando…", "Segura que já vai…", "Nós tropica, mas não cai…" se revezando enquanto a IA pensa |
 | Estados por ferramenta | "Consultando a Receita…", "Fazendo a conta…" conforme a ferramenta chamada (precisa de streaming do servidor) |
 | Pequenas reações | Saci dá um giro quando o Pix fica pronto; some com um redemoinho ao apagar conversa |
