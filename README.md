@@ -62,7 +62,7 @@ docker compose exec ollama ollama pull qwen2.5:7b   # só na primeira vez, com O
 
 Abra **http://localhost:3000** e converse.
 
-**Usar Claude ou OpenAI em vez do modelo local:** no `.env`, defina `SACI_PROVEDOR`, `SACI_API_KEY` e `SACI_BASE_URL` (veja os exemplos no arquivo). A tela avisa quando os dados saem da máquina.
+**Usar Claude ou OpenAI em vez do modelo local:** abra **Configurações** (barra lateral), digite a senha de administração e escolha o provedor, o modelo e a chave. A senha é `SACI_ADMIN_SENHA` do `.env`; sem ela, o servidor gera uma na primeira vez e mostra no log (`docker compose logs saci`). A chave fica só no servidor (`dados/ajustes.json`) e nunca volta para o navegador. Também dá para configurar só pelo `.env` (`SACI_PROVEDOR`, `SACI_API_KEY`, `SACI_BASE_URL`). A tela avisa quando os dados saem da máquina.
 
 **Falar em vez de digitar:** o botão de microfone usa o Whisper (licença MIT) rodando no serviço `voz` do Docker Compose, na sua máquina: o áudio não sai dela. Na primeira vez o serviço baixa o modelo (~190 MB). Fale até 60 s; o texto aparece no campo para você conferir antes de enviar. Para trocar o modelo, use `SACI_VOZ_MODELO` (ex.: `base`, mais rápido, ou `medium-q5_0`, mais preciso). Fora do `localhost`, o navegador só libera o microfone com HTTPS.
 
