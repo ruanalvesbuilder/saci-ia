@@ -39,3 +39,10 @@ test('limpa markdown da resposta da IA', async () => {
     assert.equal(limparMarkdown('É o **Banco do Brasil**.'), 'É o Banco do Brasil.');
     assert.equal(limparMarkdown('## Título\nVeja [o site](https://x.com)'), 'Título\nVeja o site: https://x.com');
 });
+
+test('apaga link inventado e mantém link que veio da ferramenta', async () => {
+    const { removerLinksInventados } = await import('../src/agente.js');
+    const fontes = '{"link":"https://wa.me/5566998765432?text=oi"}';
+    assert.equal(removerLinksInventados('Seu QR: https://example.com/qr.png\nPronto.', fontes), 'Seu QR:\nPronto.');
+    assert.equal(removerLinksInventados('Abra https://wa.me/5566998765432?text=oi', fontes), 'Abra https://wa.me/5566998765432?text=oi');
+});
