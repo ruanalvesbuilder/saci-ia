@@ -47,6 +47,12 @@ SACI_PROVEDOR=ollama npm start
 | `packages/ferramentas-br` | Biblioteca independente: CNPJ, CEP e Pix ([README](packages/ferramentas-br/README.md)) |
 | `apps/server` | Servidor do chat e a tela (sem frameworks pesados) |
 
+## Acompanhe o projeto
+
+O Saci IA está só começando. Os bastidores, as novidades e os próximos projetos open source saem primeiro no Instagram:
+
+📸 **[@ruanalves.br](https://www.instagram.com/ruanalves.br/)** — segue lá e dá uma força! ⭐ Deixar uma estrela aqui no GitHub também ajuda muito.
+
 ## Licença
 
 [MIT](LICENSE) © 2026 Ruan Alves
