@@ -42,6 +42,14 @@ export interface Empresa {
     municipio: string | null;
     uf: string | null;
     endereco: string;
+    /** Porte declarado (ex.: MICRO EMPRESA). */
+    porte: string | null;
+    capitalSocial: number | null;
+    /** Optante pelo Simples Nacional (null quando a Receita não informa). */
+    simples: boolean | null;
+    mei: boolean | null;
+    /** Quadro de sócios e administradores (QSA). */
+    socios: { nome: string; qualificacao: string | null; desde: string | null }[];
 }
 
 interface RespostaBrasilApi {
@@ -57,6 +65,11 @@ interface RespostaBrasilApi {
     municipio?: string;
     uf?: string;
     cep?: string;
+    porte?: string;
+    capital_social?: number;
+    opcao_pelo_simples?: boolean | null;
+    opcao_pelo_mei?: boolean | null;
+    qsa?: { nome_socio: string; qualificacao_socio?: string; data_entrada_sociedade?: string }[];
 }
 
 /** Consulta dados públicos de uma empresa pelo CNPJ (BrasilAPI). */
@@ -76,5 +89,10 @@ export async function consultarCnpj(cnpj: string, opcoes: Opcoes = {}): Promise<
         municipio: r.municipio ?? null,
         uf: r.uf ?? null,
         endereco,
+        porte: r.porte || null,
+        capitalSocial: typeof r.capital_social === 'number' ? r.capital_social : null,
+        simples: r.opcao_pelo_simples ?? null,
+        mei: r.opcao_pelo_mei ?? null,
+        socios: (r.qsa ?? []).map((s) => ({ nome: s.nome_socio, qualificacao: s.qualificacao_socio || null, desde: s.data_entrada_sociedade || null })),
     };
 }
