@@ -81,6 +81,17 @@ Ciclos EADP: mapear → planejar → executar → auditar → homologar. Cada ci
 | Comunicação | Link de WhatsApp com mensagem, QR Code de link |
 | Praxis | Ferramentas da biblioteca Praxis (DRE, precificação) quando o repositório for compartilhado |
 
+## Falar com o Saci (pedido em 01/12/2026)
+Botão de microfone no campo de mensagem: a pessoa fala, o texto aparece no campo e ela confere antes de enviar.
+
+| Opção | Licença | Onde roda | Decisão |
+|---|---|---|---|
+| **whisper.cpp** (modelo Whisper `base`/`small` multilíngue) num contêiner do Docker Compose | MIT (código e pesos do Whisper) | Na máquina, em CPU | **Escolhida:** o áudio não sai da máquina, coerente com o selo "dados na sua máquina" |
+| Web Speech API do navegador | — | Chrome manda o áudio para o Google | Não: tira o áudio da máquina sem a pessoa saber |
+| Whisper no navegador (transformers.js) | Apache-2.0 | No navegador | Depois, se o servidor não tiver CPU sobrando (download de ~75 MB) |
+
+**Critério de pronto:** gravar até 60 s pelo microfone, `POST /api/transcrever` devolve o texto em pt-BR em até ~5 s para 10 s de fala em CPU, o texto vai para o campo (não envia sozinho), o áudio não é gravado em disco, e o botão some quando o serviço de voz não está no ar.
+
 ## Notícias e assuntos do momento (pedido em 01/12/2026)
 O Saci sabe o que está acontecendo agora, sem esperar o modelo ser atualizado.
 

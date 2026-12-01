@@ -10,6 +10,11 @@ const ARQUIVOS: Record<string, [string, string]> = {
     '/': ['index.html', 'text/html; charset=utf-8'],
     '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
     '/style.css': ['style.css', 'text/css; charset=utf-8'],
+    '/logo/simbolo-claro.svg': ['logo/simbolo-claro.svg', 'image/svg+xml'],
+    '/logo/simbolo-escuro.svg': ['logo/simbolo-escuro.svg', 'image/svg+xml'],
+    '/logo/horizontal-claro.svg': ['logo/horizontal-claro.svg', 'image/svg+xml'],
+    '/logo/horizontal-escuro.svg': ['logo/horizontal-escuro.svg', 'image/svg+xml'],
+    '/logo/favicon-32.png': ['logo/favicon-32.png', 'image/png'],
 };
 const SEGURANCA = {
     'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'",

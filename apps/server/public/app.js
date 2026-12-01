@@ -1,10 +1,59 @@
-// Chat do Saci IA. O histórico fica só no navegador (nada é salvo no servidor).
+// Chat do Saci IA. As conversas ficam só neste navegador (localStorage); nada é salvo no servidor.
 const conversa = document.getElementById('conversa');
 const form = document.getElementById('form');
 const campo = document.getElementById('texto');
 const botao = document.getElementById('enviar');
-const historico = [];
+const listaFixados = document.getElementById('fixados');
+const listaRecentes = document.getElementById('recentes');
+const busca = document.getElementById('busca');
+const boasVindasModelo = conversa.querySelector('.boas-vindas').cloneNode(true);
 
+const CHAVE = 'saci.conversas';
+const MAXIMO = 60; // conversas guardadas (as fixadas nunca são descartadas)
+
+// ---------- Conversas salvas ----------
+// Conversa: { id, titulo, fixada, atualizada, mensagens: [{role, content}], itens: [{quem, texto?, cartoes?, erro?}] }
+let conversas = carregar();
+let atual = null; // conversa aberta (null = tela inicial)
+let ocupado = false;
+
+function carregar() {
+    try {
+        const dados = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+        return Array.isArray(dados) ? dados : [];
+    } catch {
+        return [];
+    }
+}
+
+function salvar() {
+    conversas.sort((a, b) => b.atualizada - a.atualizada);
+    const fixadas = conversas.filter((c) => c.fixada);
+    const outras = conversas.filter((c) => !c.fixada).slice(0, Math.max(0, MAXIMO - fixadas.length));
+    conversas = [...fixadas, ...outras].sort((a, b) => b.atualizada - a.atualizada);
+    try {
+        localStorage.setItem(CHAVE, JSON.stringify(conversas));
+    } catch {
+        // Armazenamento cheio: descarta a conversa não fixada mais antiga e tenta de novo.
+        const antiga = [...conversas].reverse().find((c) => !c.fixada && c !== atual);
+        if (antiga) {
+            conversas = conversas.filter((c) => c !== antiga);
+            salvar();
+        }
+    }
+    desenharLista();
+}
+
+function novoId() {
+    return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function tituloDe(texto) {
+    const limpo = texto.replace(/\s+/g, ' ').trim();
+    return limpo.length > 42 ? `${limpo.slice(0, 40)}…` : limpo;
+}
+
+// ---------- Utilidades de tela ----------
 function el(tag, classe, texto) {
     const e = document.createElement(tag);
     if (classe) e.className = classe;
@@ -12,14 +61,49 @@ function el(tag, classe, texto) {
     return e;
 }
 
-function rolar() {
-    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+const ICONES = {
+    fixar: 'M14 4l6 6-3 1-4 4 1 4-2 1-4-4-4 4M9 11l4 4',
+    apagar: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+    renomear: 'M4 20h4L19 9l-4-4L4 16v4z',
+};
+function icone(nome) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', ICONES[nome]);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', '1.8');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    svg.append(p);
+    return svg;
+}
+
+// Resposta do Saci: avatar à esquerda e um bloco com cartões e texto.
+function linhaSaci() {
+    const linha = el('div', 'linha');
+    const avatar = el('div', 'avatar');
+    avatar.setAttribute('aria-hidden', 'true');
+    const bloco = el('div', 'bloco');
+    linha.append(avatar, bloco);
+    conversa.append(linha);
+    return { linha, bloco };
+}
+
+function rolar(suave = true) {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: suave ? 'smooth' : 'auto' });
 }
 
 function moeda(v) {
     return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+// ---------- Cartões ----------
 function cartaoEmpresa(d) {
     const c = el('div', 'cartao');
     const h = el('h3', '', d.nomeFantasia || d.razaoSocial);
@@ -58,9 +142,8 @@ function cartaoPix(d) {
     const info = el('div');
     info.append(el('h3', '', d.valor ? moeda(d.valor) : 'Valor livre'));
     if (d.descricao) info.append(el('p', '', d.descricao));
-    const copiar = el('button', '', 'Copiar Pix');
+    const copiar = el('button', 'copiar', 'Copiar Pix');
     copiar.type = 'button';
-    copiar.style.marginTop = '10px';
     copiar.addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(d.codigo);
@@ -105,36 +188,171 @@ function cartaoInfo(d) {
 
 const CARTOES = { empresa: cartaoEmpresa, endereco: cartaoEndereco, pix: cartaoPix, info: cartaoInfo };
 
+// ---------- Desenho da conversa ----------
+function desenharItem(item) {
+    if (item.quem === 'user') {
+        conversa.append(el('div', 'msg user', item.texto));
+        return;
+    }
+    const { bloco } = linhaSaci();
+    for (const cartao of item.cartoes || []) {
+        const desenhar = CARTOES[cartao.tipo];
+        if (desenhar) bloco.append(desenhar(cartao.dados));
+    }
+    if (item.texto) bloco.append(el('div', item.erro ? 'msg erro' : 'msg', item.texto));
+}
+
+function mostrarInicio() {
+    conversa.replaceChildren(boasVindasModelo.cloneNode(true));
+}
+
+function abrir(c) {
+    atual = c;
+    if (c) {
+        conversa.replaceChildren();
+        c.itens.forEach(desenharItem);
+        document.title = `${c.titulo} · Saci IA`;
+        rolar(false);
+    } else {
+        mostrarInicio();
+        document.title = 'Saci IA';
+        window.scrollTo({ top: 0 });
+    }
+    fecharLateralNoCelular();
+    desenharLista();
+    campo.focus();
+}
+
+// ---------- Barra lateral ----------
+function itemLista(c) {
+    const li = el('li', c === atual ? 'item ativo' : 'item');
+    const abrirBtn = el('button', 'item-abrir', c.titulo);
+    abrirBtn.type = 'button';
+    abrirBtn.title = c.titulo;
+    if (c === atual) abrirBtn.setAttribute('aria-current', 'page');
+    abrirBtn.addEventListener('click', () => abrir(c));
+
+    const acoes = el('div', 'item-acoes');
+    const fixar = el('button', c.fixada ? 'acao fixada' : 'acao');
+    fixar.type = 'button';
+    fixar.title = c.fixada ? 'Desafixar' : 'Fixar';
+    fixar.setAttribute('aria-label', `${fixar.title}: ${c.titulo}`);
+    fixar.append(icone('fixar'));
+    fixar.addEventListener('click', () => {
+        c.fixada = !c.fixada;
+        salvar();
+    });
+
+    const renomear = el('button', 'acao');
+    renomear.type = 'button';
+    renomear.title = 'Renomear';
+    renomear.setAttribute('aria-label', `Renomear: ${c.titulo}`);
+    renomear.append(icone('renomear'));
+    renomear.addEventListener('click', () => {
+        const novo = prompt('Novo nome da conversa:', c.titulo);
+        if (novo && novo.trim()) {
+            c.titulo = tituloDe(novo);
+            salvar();
+            if (c === atual) document.title = `${c.titulo} · Saci IA`;
+        }
+    });
+
+    const apagar = el('button', 'acao');
+    apagar.type = 'button';
+    apagar.title = 'Apagar';
+    apagar.setAttribute('aria-label', `Apagar: ${c.titulo}`);
+    apagar.append(icone('apagar'));
+    apagar.addEventListener('click', () => {
+        if (!confirm(`Apagar a conversa "${c.titulo}"? Não dá para desfazer.`)) return;
+        conversas = conversas.filter((x) => x !== c);
+        salvar();
+        if (c === atual) abrir(null);
+    });
+
+    acoes.append(fixar, renomear, apagar);
+    li.append(abrirBtn, acoes);
+    return li;
+}
+
+function desenharLista() {
+    const filtro = busca.value.trim().toLowerCase();
+    const visiveis = conversas.filter((c) => !filtro || c.titulo.toLowerCase().includes(filtro));
+    const fixadas = visiveis.filter((c) => c.fixada);
+    const recentes = visiveis.filter((c) => !c.fixada);
+    listaFixados.replaceChildren(...fixadas.map(itemLista));
+    listaRecentes.replaceChildren(...recentes.map(itemLista));
+    document.getElementById('secao-fixados').hidden = fixadas.length === 0;
+    document.getElementById('secao-recentes').hidden = recentes.length === 0;
+    document.getElementById('lista-vazia').hidden = visiveis.length > 0;
+    document.getElementById('lista-vazia').textContent = filtro ? 'Nada encontrado.' : 'Suas conversas aparecem aqui.';
+}
+
+const corpo = document.body;
+function fecharLateralNoCelular() {
+    if (window.matchMedia('(max-width: 860px)').matches) corpo.classList.remove('lateral-aberta');
+}
+document.getElementById('alternar-lateral').addEventListener('click', () => {
+    if (window.matchMedia('(max-width: 860px)').matches) corpo.classList.toggle('lateral-aberta');
+    else corpo.classList.toggle('lateral-fechada');
+});
+document.getElementById('fechar-lateral').addEventListener('click', () => {
+    if (window.matchMedia('(max-width: 860px)').matches) corpo.classList.remove('lateral-aberta');
+    else corpo.classList.add('lateral-fechada');
+});
+document.getElementById('veu').addEventListener('click', () => corpo.classList.remove('lateral-aberta'));
+document.getElementById('novo-chat').addEventListener('click', () => abrir(null));
+busca.addEventListener('input', desenharLista);
+
+// ---------- Envio ----------
 async function enviar(texto) {
-    conversa.querySelector('.boas-vindas')?.remove();
-    conversa.append(el('div', 'msg user', texto));
-    historico.push({ role: 'user', content: texto });
-    const aguarde = el('div', 'digitando', 'O Saci está pensando…');
-    conversa.append(aguarde);
+    if (ocupado) return;
+    ocupado = true;
+    if (!atual) {
+        atual = { id: novoId(), titulo: tituloDe(texto), fixada: false, atualizada: Date.now(), mensagens: [], itens: [] };
+        conversas.unshift(atual);
+        conversa.replaceChildren();
+        document.title = `${atual.titulo} · Saci IA`;
+    }
+    const c = atual;
+    const itemUser = { quem: 'user', texto };
+    c.itens.push(itemUser);
+    c.mensagens.push({ role: 'user', content: texto });
+    c.atualizada = Date.now();
+    desenharItem(itemUser);
+    salvar();
+
+    const { linha: aguarde, bloco: blocoAguarde } = linhaSaci();
+    const pensando = el('div', 'pensando');
+    const redemoinho = el('span', 'redemoinho');
+    redemoinho.append(el('i'), el('i'), el('i'));
+    pensando.append(redemoinho, el('span', '', 'O Saci está pensando…'));
+    blocoAguarde.append(pensando);
     rolar();
     botao.disabled = true;
     try {
         const r = await fetch('/api/chat', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ mensagens: historico.slice(-20) }),
+            body: JSON.stringify({ mensagens: c.mensagens.slice(-20) }),
         });
         const dados = await r.json();
-        aguarde.remove();
         if (!r.ok) throw new Error(dados.erro || 'Algo deu errado.');
-        for (const cartao of dados.cartoes || []) {
-            const desenhar = CARTOES[cartao.tipo];
-            if (desenhar) conversa.append(desenhar(cartao.dados));
-        }
-        if (dados.resposta) {
-            conversa.append(el('div', 'msg', dados.resposta));
-            historico.push({ role: 'assistant', content: dados.resposta });
-        }
-    } catch (erro) {
+        const item = { quem: 'saci', texto: dados.resposta || '', cartoes: dados.cartoes || [] };
+        c.itens.push(item);
+        if (dados.resposta) c.mensagens.push({ role: 'assistant', content: dados.resposta });
         aguarde.remove();
-        historico.pop();
-        conversa.append(el('div', 'msg erro', erro.message));
+        if (c === atual) desenharItem(item);
+    } catch (erro) {
+        // Pergunta sem resposta não entra no histórico enviado à IA.
+        c.mensagens.pop();
+        const item = { quem: 'saci', texto: erro.message, erro: true };
+        c.itens.push(item);
+        aguarde.remove();
+        if (c === atual) desenharItem(item);
     } finally {
+        c.atualizada = Date.now();
+        salvar();
+        ocupado = false;
         botao.disabled = false;
         rolar();
     }
@@ -143,9 +361,23 @@ async function enviar(texto) {
 form.addEventListener('submit', (e) => {
     e.preventDefault();
     const texto = campo.value.trim();
-    if (!texto) return;
+    if (!texto || ocupado) return;
     campo.value = '';
+    ajustarAltura();
     enviar(texto);
+});
+
+// Campo cresce com o texto; Enter envia, Shift+Enter quebra linha.
+function ajustarAltura() {
+    campo.style.height = 'auto';
+    campo.style.height = `${Math.min(campo.scrollHeight, 200)}px`;
+}
+campo.addEventListener('input', ajustarAltura);
+campo.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (!botao.disabled) form.requestSubmit();
+    }
 });
 
 conversa.addEventListener('click', (e) => {
@@ -162,3 +394,5 @@ fetch('/api/info')
         if (!info.local) selo.classList.add('externo');
     })
     .catch(() => {});
+
+desenharLista();

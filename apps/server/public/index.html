@@ -2,41 +2,101 @@
 <html lang="pt-BR">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Saci IA</title>
-    <meta name="description" content="Saci IA: assistente de IA brasileiro e open source. Consulta CNPJ, CEP e gera Pix." />
+    <meta name="description" content="Saci IA: assistente de IA brasileiro e open source para quem tem negócio. CNPJ, Pix, preço de venda, feriados e mais." />
+    <meta name="theme-color" content="#0b1f17" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/logo/simbolo-claro.svg" type="image/svg+xml" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="/logo/simbolo-escuro.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)" />
+    <link rel="alternate icon" href="/logo/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+    <div class="fundo" aria-hidden="true"></div>
+    <aside class="lateral" aria-label="Conversas">
+        <div class="lateral-topo">
+            <a class="marca" href="/" aria-label="Saci IA, início">
+                <picture>
+                    <source srcset="/logo/horizontal-escuro.svg" media="(prefers-color-scheme: dark)" />
+                    <img src="/logo/horizontal-claro.svg" alt="Saci IA" width="93" height="32" />
+                </picture>
+            </a>
+            <button type="button" id="fechar-lateral" class="icone-btn" aria-label="Esconder conversas" title="Esconder conversas">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </button>
+        </div>
+        <button type="button" id="novo-chat" class="novo-chat">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            Novo chat
+        </button>
+        <label for="busca" class="sr-only">Buscar conversas</label>
+        <input id="busca" class="busca" type="search" placeholder="Buscar conversas" autocomplete="off" />
+        <nav class="listas">
+            <section id="secao-fixados" hidden>
+                <h2 class="lista-titulo">Fixados</h2>
+                <ul id="fixados" class="lista"></ul>
+            </section>
+            <section id="secao-recentes" hidden>
+                <h2 class="lista-titulo">Recentes</h2>
+                <ul id="recentes" class="lista"></ul>
+            </section>
+            <p id="lista-vazia" class="lista-vazia">Suas conversas aparecem aqui.</p>
+        </nav>
+        <p class="lateral-nota">As conversas ficam só neste navegador.</p>
+    </aside>
+    <div id="veu" class="veu" aria-hidden="true"></div>
     <main class="app">
         <header class="topo">
-            <div class="marca">
-                <span class="logo" aria-hidden="true">S</span>
-                <div>
-                    <h1>Saci IA</h1>
-                    <p id="provedor" class="sub">Carregando…</p>
-                </div>
+            <button type="button" id="alternar-lateral" class="icone-btn alternar" aria-label="Mostrar conversas" title="Conversas">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+            <a class="marca marca-topo" href="/" aria-label="Saci IA, início">
+                <picture>
+                    <source srcset="/logo/horizontal-escuro.svg" media="(prefers-color-scheme: dark)" />
+                    <img src="/logo/horizontal-claro.svg" alt="Saci IA" width="105" height="36" />
+                </picture>
+            </a>
+            <div class="topo-info">
+                <span id="provedor" class="pilula">Carregando…</span>
+                <span id="selo" class="pilula selo"></span>
             </div>
-            <span id="selo" class="selo"></span>
         </header>
 
         <section id="conversa" class="conversa" aria-live="polite">
             <div class="boas-vindas">
-                <p><strong>Oi, eu sou o Saci.</strong> Posso consultar CNPJ e CEP e gerar Pix. Experimente:</p>
+                <h1 class="saudacao"><span class="gradiente">Oi, eu sou o Saci.</span><br />O que vamos resolver hoje?</h1>
                 <div class="sugestoes">
-                    <button type="button" data-sugestao="Me fala da empresa 11.222.333/0001-81">Consultar um CNPJ</button>
-                    <button type="button" data-sugestao="Qual o endereço do CEP 78700-000?">Buscar um CEP</button>
-                    <button type="button" data-sugestao="Gera um Pix de R$ 25 com a descrição café">Gerar um Pix</button>
+                    <button type="button" class="sugestao" data-sugestao="Gera um Pix de R$ 25 para o pedido 123">
+                        <span class="sugestao-titulo">Gerar um Pix</span>
+                        <span class="sugestao-texto">Copia e cola com QR Code, na hora</span>
+                    </button>
+                    <button type="button" class="sugestao" data-sugestao="Me fala da empresa 00.000.000/0001-91">
+                        <span class="sugestao-titulo">Checar uma empresa</span>
+                        <span class="sugestao-texto">CNPJ, situação, sócios e Simples</span>
+                    </button>
+                    <button type="button" class="sugestao" data-sugestao="Meu custo é 80 reais, quanto cobro com 40% de margem e 6% de imposto?">
+                        <span class="sugestao-titulo">Preço de venda</span>
+                        <span class="sugestao-texto">Custo, margem e imposto sem chute</span>
+                    </button>
+                    <button type="button" class="sugestao" data-sugestao="Se eu entregar em 10 dias úteis a partir de hoje, cai quando?">
+                        <span class="sugestao-titulo">Prazo em dias úteis</span>
+                        <span class="sugestao-texto">Pulando fim de semana e feriado</span>
+                    </button>
                 </div>
             </div>
         </section>
 
-        <form id="form" class="entrada">
-            <label for="texto" class="sr-only">Mensagem</label>
-            <input id="texto" type="text" maxlength="4000" autocomplete="off" placeholder="Pergunte ao Saci: CNPJ, CEP, Pix…" required />
-            <button type="submit" id="enviar">Enviar</button>
-        </form>
-        <p class="rodape">Open source (MIT) · <a href="https://github.com/ruanalvesbuilder/saci-ia" target="_blank" rel="noopener">GitHub</a></p>
+        <div class="rodape-fixo">
+            <form id="form" class="entrada">
+                <label for="texto" class="sr-only">Mensagem</label>
+                <textarea id="texto" rows="1" maxlength="4000" autocomplete="off" placeholder="Pergunte ao Saci: CNPJ, Pix, preço, feriado…" required></textarea>
+                <button type="submit" id="enviar" class="enviar" aria-label="Enviar">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </form>
+            <p class="rodape">O Saci pode errar: confira valores importantes. Open source (MIT) · <a href="https://github.com/ruanalvesbuilder/saci-ia" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
     </main>
     <script src="/app.js" type="module"></script>
 </body>
