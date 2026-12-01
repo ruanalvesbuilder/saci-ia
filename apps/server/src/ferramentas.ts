@@ -21,6 +21,13 @@ import {
     lerBoleto,
     simularParcelamento,
     valorPorExtenso,
+    consultarTaxa,
+    cotacaoMoeda,
+    decimoTerceiro,
+    ferias,
+    linkWhatsApp,
+    pontoDeEquilibrio,
+    precoDeVenda,
 } from '@saci-ia/ferramentas-br';
 import QRCode from 'qrcode';
 import type { Config } from './config.js';
@@ -153,6 +160,75 @@ export const DEFINICOES: DefinicaoFerramenta[] = [
             parameters: { type: 'object', properties: { codigo: { type: 'string', description: 'Código do banco com até 3 dígitos' } }, required: ['codigo'] },
         },
     },
+    {
+        type: 'function',
+        function: {
+            name: 'calcular_preco',
+            description:
+                'Contas de preço para quem vende: "preco" calcula o preço de venda pelo custo, com margem e imposto sobre o preço (ex.: 6% do Simples); "equilibrio" diz quantas unidades vender para pagar os custos fixos.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    acao: { type: 'string', enum: ['preco', 'equilibrio'] },
+                    custo: { type: 'number', description: 'Custo da unidade em reais (ação preco)' },
+                    margem: { type: 'number', description: 'Margem de lucro em % sobre o preço (ação preco)' },
+                    imposto: { type: 'number', description: 'Imposto em % sobre o preço, 0 se não souber (ação preco)' },
+                    custos_fixos: { type: 'number', description: 'Custos fixos do período em reais (ação equilibrio)' },
+                    preco_unitario: { type: 'number', description: 'Preço de venda da unidade (ação equilibrio)' },
+                    custo_variavel: { type: 'number', description: 'Custo variável da unidade (ação equilibrio)' },
+                },
+                required: ['acao'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'calcular_trabalhista',
+            description: 'Calcula valores brutos de 13º salário (integral ou proporcional) ou de férias com 1/3 e venda de até 10 dias. Não desconta INSS nem IR.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    tipo: { type: 'string', enum: ['decimo_terceiro', 'ferias'] },
+                    salario: { type: 'number', description: 'Salário mensal bruto em reais' },
+                    meses: { type: 'number', description: 'Meses trabalhados no ano, 1 a 12 (13º)' },
+                    dias: { type: 'number', description: 'Dias de férias (padrão 30)' },
+                    dias_vendidos: { type: 'number', description: 'Dias de férias vendidos, 0 a 10' },
+                },
+                required: ['tipo', 'salario'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'link_whatsapp',
+            description: 'Gera link de WhatsApp (wa.me) para o cliente clicar e conversar, com mensagem pronta opcional.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    telefone: { type: 'string', description: 'Telefone com DDD (opcional)' },
+                    mensagem: { type: 'string', description: 'Mensagem que já aparece escrita (opcional)' },
+                },
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'indicadores',
+            description: 'Indicadores do mercado: cotação de moeda em reais (PTAX do Banco Central) ou taxa atual de Selic, CDI ou IPCA em % ao ano.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    tipo: { type: 'string', enum: ['cotacao', 'selic', 'cdi', 'ipca'] },
+                    moeda: { type: 'string', description: 'Código da moeda, ex.: USD, EUR (cotação)' },
+                    data: { type: 'string', description: 'Data AAAA-MM-DD; sem data, usa hoje (cotação)' },
+                },
+                required: ['tipo'],
+            },
+        },
+    },
 ];
 
 type Args = Record<string, unknown>;
@@ -250,6 +326,28 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
         }
         if (nome === 'consultar_banco') {
             return { resultado: JSON.stringify(await consultarBanco(String(args.codigo ?? ''), { fetch: f })) };
+        }
+        if (nome === 'calcular_preco') {
+            if (args.acao === 'equilibrio') {
+                return { resultado: JSON.stringify(pontoDeEquilibrio(Number(args.custos_fixos), Number(args.preco_unitario), Number(args.custo_variavel ?? 0))) };
+            }
+            return { resultado: JSON.stringify(precoDeVenda(Number(args.custo), Number(args.margem), Number(args.imposto ?? 0))) };
+        }
+        if (nome === 'calcular_trabalhista') {
+            const salario = Number(args.salario);
+            if (args.tipo === 'ferias') {
+                return { resultado: JSON.stringify(ferias(salario, args.dias === undefined ? 30 : Number(args.dias), Number(args.dias_vendidos ?? 0))) };
+            }
+            return { resultado: JSON.stringify(decimoTerceiro(salario, args.meses === undefined ? 12 : Number(args.meses))) };
+        }
+        if (nome === 'link_whatsapp') {
+            return { resultado: JSON.stringify({ link: linkWhatsApp(texto(args.telefone), texto(args.mensagem)) }) };
+        }
+        if (nome === 'indicadores') {
+            if (args.tipo === 'cotacao') {
+                return { resultado: JSON.stringify(await cotacaoMoeda(String(args.moeda ?? 'USD'), texto(args.data), { fetch: f })) };
+            }
+            return { resultado: JSON.stringify(await consultarTaxa(String(args.tipo ?? ''), { fetch: f })) };
         }
         return { resultado: `Ferramenta desconhecida: ${nome}` };
     } catch (erro) {
