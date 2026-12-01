@@ -16,6 +16,8 @@ COPY --from=build /app/packages/ferramentas-br/dist ./packages/ferramentas-br/di
 COPY --from=build /app/apps/server/package.json ./apps/server/package.json
 COPY --from=build /app/apps/server/dist ./apps/server/dist
 COPY --from=build /app/apps/server/public ./apps/server/public
+ENV SACI_DADOS=/app/dados
+RUN mkdir -p /app/dados && chown node:node /app/dados
 USER node
 EXPOSE 3000
 HEALTHCHECK CMD wget -qO- http://localhost:3000/health || exit 1

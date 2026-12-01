@@ -7,6 +7,8 @@ services:
     environment:
       SACI_BASE_URL: ${SACI_BASE_URL:-http://ollama:11434/v1}
       SACI_VOZ_URL: ${SACI_VOZ_URL-http://voz:8080}
+    volumes:
+      - dados:/app/dados
     depends_on:
       - ollama
 
@@ -33,5 +35,6 @@ services:
       - voz:/models
 
 volumes:
+  dados:
   ollama:
   voz:
