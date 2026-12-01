@@ -9,6 +9,8 @@ export interface Config {
     /** Tempo máximo de cada resposta da IA, em ms. IA local em CPU é lenta: padrão de 5 minutos. */
     timeoutIaMs: number;
     pix: { chave: string | null; nome: string | null; cidade: string | null };
+    /** Endereço do serviço de voz (whisper.cpp). null = microfone desligado. */
+    vozUrl: string | null;
 }
 
 const PADROES: Record<Provedor, { baseUrl: string; modelo: string }> = {
@@ -33,5 +35,6 @@ export function lerConfig(env: NodeJS.ProcessEnv = process.env): Config {
         porta: Number(env.PORT) || 3000,
         timeoutIaMs: Number(env.SACI_TIMEOUT_MS) || 300_000,
         pix: { chave: env.SACI_PIX_CHAVE || null, nome: env.SACI_PIX_NOME || null, cidade: env.SACI_PIX_CIDADE || null },
+        vozUrl: env.SACI_VOZ_URL ? env.SACI_VOZ_URL.replace(/\/$/, '') : null,
     };
 }
