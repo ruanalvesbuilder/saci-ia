@@ -34,9 +34,31 @@ Um assistente de IA open source feito para empresas brasileiras: fala português
 - **IA:** adaptador único para Ollama, Anthropic e OpenAI.
 - **Infra:** Docker Compose (app + Ollama opcional).
 
-## Depois da versão 1 (ideias, sem compromisso)
+## Versão 1.1 — Kit brasileiro (em andamento)
 
-- Feriados nacionais e municipais
+Ferramentas novas na biblioteca `@saci-ia/ferramentas-br`, todas sem dependências e, quando possível, sem internet. Cada uma vira uma ferramenta que a IA aciona no chat.
+
+| Ferramenta | Escopo | Critério de pronto |
+|---|---|---|
+| CPF | Validar e formatar | Dígitos verificadores corretos; rejeita sequências repetidas |
+| Feriados nacionais | Calendário do ano, com Páscoa calculada | Inclui Carnaval e Corpus Christi como ponto facultativo e Consciência Negra a partir de 2024 |
+| Dias úteis | Saber se é dia útil, próximo dia útil, somar e contar | Pula fins de semana e feriados nacionais |
+| Valor por extenso | Reais e centavos, até bilhões | Escreve como em cheque e recibo ("um milhão de reais") |
+| Boleto bancário | Ler linha digitável ou código de barras | Confere os dígitos e devolve banco, valor e vencimento (inclui o novo fator de 2025) |
+| Telefone | Validar, formatar e descobrir a UF pelo DDD | Diferencia celular e fixo; gera formato internacional |
+| Placa de veículo | Validar e converter antiga ⇄ Mercosul | Aceita com ou sem hífen |
+| RENAVAM, PIS/PASEP e título de eleitor | Validar | Dígitos verificadores corretos; título informa a UF |
+| Bancos | Consultar banco pelo código (BrasilAPI) | Nome, nome completo e ISPB |
+| Parcelamento | Simular parcelas pela tabela Price | Parcela, total e juros pagos |
+
+Entrega: biblioteca 0.2.0, ferramentas ligadas no chat, testes e GitHub Actions rodando `npm test`.
+
+## Depois da versão 1.1 (ideias, sem compromisso)
+
+- Feriados estaduais e municipais
+- Boleto de arrecadação (contas de consumo e tributos)
+- Inscrição estadual por UF
+- Tabela FIPE e câmbio do dia (BrasilAPI)
 - Simulador CBS/IBS da Reforma Tributária
 - Conexão com WhatsApp
 - Leitura de nota fiscal (PDF/XML)
