@@ -34,7 +34,9 @@ function cartaoEmpresa(d) {
     if (extras) c.append(el('p', '', extras));
     if (d.socios?.length) {
         const s = el('p', 'socios');
-        s.textContent = `Sócios: ${d.socios.map((x) => (x.qualificacao ? `${x.nome} (${x.qualificacao})` : x.nome)).join('; ')}`;
+        const primeiros = d.socios.slice(0, 5).map((x) => (x.qualificacao ? `${x.nome} (${x.qualificacao})` : x.nome));
+        const resto = d.socios.length - primeiros.length;
+        s.textContent = `Sócios: ${primeiros.join('; ')}${resto > 0 ? ` e mais ${resto}` : ''}`;
         c.append(s);
     }
     return c;
