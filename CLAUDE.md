@@ -1,0 +1,42 @@
+# Saci IA
+
+Assistente de IA brasileiro, open source (MIT). Projeto 1 de 8 do Folclore Labs (ver `../../PROJETOS-MIT.md`).
+Conta GitHub: **ruanalvesbuilder** · Repositório: **saci-ia** (privado até o lançamento).
+
+## Estrutura
+- `packages/ferramentas-br` — biblioteca sem dependências: CNPJ (inclusive alfanumérico), CEP (BrasilAPI) e Pix copia e cola (BR Code). Publicável no npm como `@saci-ia/ferramentas-br`.
+- `apps/server` — servidor Node (sem framework) + tela de chat em `public/`. Um cliente no formato OpenAI atende Ollama, Claude e OpenAI.
+
+## Comandos
+```
+npm install                 # instala tudo (workspaces)
+npm run build               # compila biblioteca e servidor
+npm test                    # testes (biblioteca + agente)
+npm start                   # sobe o chat em http://localhost:3000 (usa .env)
+docker compose up -d --build                         # stack com Ollama
+docker compose exec ollama ollama pull qwen2.5:7b    # 1ª vez, com Ollama
+```
+
+## Primeira vez neste PC (pendente)
+1. `gh repo create ruanalvesbuilder/saci-ia --private --source=. --remote=origin --push`
+2. `cp .env.example .env` e preencher provedor e dados do Pix.
+3. Homologar o ciclo 3 (abaixo).
+
+## Estado (30/11/2026)
+- Ciclo 1 ✅ biblioteca `ferramentas-br` (10 testes, inclui exemplo oficial do Pix do Banco Central).
+- Ciclo 2 ✅ chat com ferramentas, cartões (empresa, endereço, Pix com QR), Docker (5 testes do agente).
+- Ciclo 3 ⏳ homologação real e lançamento:
+  - [ ] Rodar com Ollama local e com Claude (`SACI_PROVEDOR=anthropic`)
+  - [ ] Consultar CNPJ e CEP reais (BrasilAPI)
+  - [ ] Ler o QR Pix no app de um banco
+  - [ ] `docker compose up` do zero
+  - [ ] Prints da tela no README + vídeo curto
+  - [ ] GitHub Actions rodando `npm test`
+  - [ ] Publicar `@saci-ia/ferramentas-br` no npm
+  - [ ] Deixar o repositório público
+
+## Regras
+- Planejamento enxuto, poucos ciclos; gastar pouco por sessão.
+- Nenhuma chave no front-end nem no repositório (só `.env`, ignorado pelo Git).
+- Pix: só gera o código; nunca movimenta dinheiro.
+- Escopo da v1 fechado: CNPJ, CEP, Pix + chat. Ferramentas novas só depois do lançamento (lista em `docs/ROADMAP.md`).
