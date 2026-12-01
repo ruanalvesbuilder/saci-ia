@@ -277,7 +277,9 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
     try {
         if (nome === 'consultar_cnpj') {
             const dados = await consultarCnpj(String(args.cnpj ?? ''), { fetch: f });
-            return { resultado: JSON.stringify(dados), cartao: { tipo: 'empresa', dados } };
+            // Empresa grande tem dezenas de sócios: a IA recebe só os 10 primeiros e o total (a tela mostra todos).
+            const paraIa = { ...dados, socios: dados.socios.slice(0, 10), sociosTotal: dados.socios.length };
+            return { resultado: JSON.stringify(paraIa), cartao: { tipo: 'empresa', dados } };
         }
         if (nome === 'consultar_cep') {
             const dados = await consultarCep(String(args.cep ?? ''), { fetch: f });
