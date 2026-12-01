@@ -53,6 +53,15 @@ Saci: Não, sou o Saci, um assistente brasileiro e open source. Por baixo eu rod
 
 const MAX_RODADAS = 4;
 
+/** Apaga links que não vieram de uma ferramenta nem do usuário (modelos pequenos inventam URLs de exemplo). */
+export function removerLinksInventados(texto: string, fontes: string): string {
+    return texto
+        .replace(/https?:\/\/[^\s)]+/g, (url) => (fontes.includes(url) ? url : ''))
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
+
 /** A tela mostra texto puro: tira o markdown que modelos pequenos insistem em usar. */
 export function limparMarkdown(texto: string): string {
     return texto
@@ -91,7 +100,10 @@ export async function responder(
         if (!mensagem) throw new Error('Resposta vazia do provedor de IA.');
 
         const chamadas = mensagem.tool_calls ?? [];
-        if (chamadas.length === 0) return { resposta: limparMarkdown(mensagem.content ?? ''), cartoes };
+        if (chamadas.length === 0) {
+            const fontes = mensagens.filter((m) => m.role === 'tool' || m.role === 'user').map((m) => m.content ?? '').join('\n');
+            return { resposta: removerLinksInventados(limparMarkdown(mensagem.content ?? ''), fontes), cartoes };
+        }
 
         mensagens.push({ role: 'assistant', content: mensagem.content ?? null, tool_calls: chamadas });
         for (const chamada of chamadas) {
