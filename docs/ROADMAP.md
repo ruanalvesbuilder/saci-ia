@@ -2,7 +2,9 @@
 
 ## Visão
 
-Um assistente de IA open source feito para empresas brasileiras: fala português de verdade, conhece as ferramentas do dia a dia no Brasil (CNPJ, CEP, Pix, feriados, impostos) e roda onde a empresa quiser, com os dados sob controle dela (LGPD).
+**O jeito brasileiro de fazer uma IA barata.** Um assistente que resolve o dia a dia de quem tem negócio pequeno sem mensalidade: roda no computador da pessoa, de graça, até sem internet. Fala português de verdade, do popularzão, conhece as ferramentas do dia a dia no Brasil (CNPJ, CEP, Pix, feriados, impostos) e deixa os dados com o dono (LGPD).
+
+**Um agente só, desenrolado.** Nada de escolher entre vários assistentes: é um Saci só, que conversa, calcula, gera Pix, lembra os vencimentos, lê e-mail e responde no WhatsApp. O que outros assistentes open source fazem de bom, a gente traz para dentro, com a cara e o jeito do Saci.
 
 ## Princípios
 
@@ -10,6 +12,7 @@ Um assistente de IA open source feito para empresas brasileiras: fala português
 2. **Dono dos dados:** roda local; nada sai da máquina sem o usuário escolher.
 3. **Modelo plugável:** Ollama (gratuito/local), Claude ou OpenAI, trocando por configuração.
 4. **Instalação em um comando:** Docker Compose.
+5. **Custo zero de verdade:** tudo o que é essencial funciona com IA local, sem cartão, conta ou assinatura. Provedor pago é opção, nunca requisito.
 5. **Pequeno e terminado:** cada versão entrega pouco, mas completo.
 
 ## Versão 1 (MVP) — escopo fechado
@@ -118,6 +121,55 @@ Licenças conferidas no arquivo LICENSE de cada projeto. Regra: copiar **ideias*
 | Khoj | AGPL-3.0 (incompatível com MIT) | Só a ideia de automações agendadas |
 
 **Prioridade sugerida (valor ÷ esforço):** 1) personalidade v2 ✅ · 2) memória da empresa · 3) canal Telegram, depois WhatsApp oficial · 4) lembretes de vencimento · 5) modo consultor com documentos.
+
+### Mais assistentes e bibliotecas para trazer (licença conferida no GitHub em 01/12/2026)
+| Projeto | Licença | Para o Saci | Esforço |
+|---|---|---|---|
+| [grammY](https://github.com/grammyjs/grammY) | MIT | Canal **Telegram** em TypeScript enxuto | Pequeno |
+| [Nodemailer](https://github.com/nodemailer/nodemailer) | MIT | **E-mail**: mandar orçamento e recibo | Pequeno |
+| [Baileys](https://github.com/WhiskeySockets/Baileys) | MIT | **WhatsApp** sem API paga (não oficial: risco de bloqueio do número, deixar opcional e avisar) | Médio |
+| [whatsapp-web.js](https://github.com/wwebjs/whatsapp-web.js) | Apache-2.0 | Alternativa ao Baileys, mais pesada (precisa de Chromium) | Médio |
+| [Leon](https://github.com/leon-ai/leon) | MIT | Assistente pessoal em Node/TS: estrutura de **skills** e roteamento por intenção | Médio |
+| [Mem0](https://github.com/mem0ai/mem0) | Apache-2.0 | Padrão de **memória** de fatos do usuário (fazer versão simples, local, em arquivo/SQLite) | Médio |
+| [OpenAI Agents JS](https://github.com/openai/openai-agents-js) | MIT | Guardrails e handoff (Pix seguro, modo consultor) | Pequeno |
+| [Nanobot](https://github.com/HKUDS/nanobot) | MIT | Agente pessoal leve com canais e memória (Python: ideias) | Médio |
+| [Letta](https://github.com/letta-ai/letta), [Graphiti](https://github.com/getzep/graphiti) | Apache-2.0 | Memória em camadas e em grafo (ideias para o modo consultor) | Grande |
+| [Goose](https://github.com/aaif-goose/goose), [smolagents](https://github.com/huggingface/smolagents), [Agent Zero](https://github.com/agent0ai/agent-zero) | Apache-2.0 / MIT | Ideias de extensões via MCP e de agente que cria ferramentas | Médio a grande |
+| [Botpress](https://github.com/botpress/botpress), [OpenHands](https://github.com/OpenHands/OpenHands), [HF chat-ui](https://github.com/huggingface/chat-ui) | MIT / Apache-2.0 | Referência de fluxos, execução segura e UI de chat (bases grandes) | Grande |
+
+**Fora (licença não permissiva pura):** n8n (Sustainable Use), Chatwoot (MIT com pasta enterprise proprietária), Evolution API (Apache-2.0 com cláusulas extras de aviso e logo), Mastra (partes com licença própria). Só ideias.
+
+**Ordem sugerida:** 1) Telegram (grammY) · 2) e-mail (Nodemailer) · 3) WhatsApp opcional (Baileys) · 4) skills no estilo Leon · 5) memória simples no estilo Mem0 · 6) guardrails no estilo OpenAI Agents.
+
+## Saci animado: a cara do projeto (pedido em 01/12/2026)
+Assistentes como o OpenClaw têm uma identidade viva, animada; o Saci também precisa, para não ficar com cara de robô.
+
+| Item | Critério de pronto |
+|---|---|
+| **Silhueta do Saci pulando** no lugar do "pensando" (redemoinho) | Animação curta em SVG/CSS (sem biblioteca), num pé só, em loop; respeita `prefers-reduced-motion` (vira um ícone parado); leve (< 10 KB); funciona no claro e no escuro |
+| Estados com personalidade | "Pensando…", "Consultando a Receita…", "Fazendo a conta…" conforme a ferramenta chamada |
+| Pequenas reações | Saci dá um giro quando o Pix fica pronto; some com um redemoinho ao apagar conversa |
+
+## Configurações v2 (inspirada no OpenClaw)
+A tela atual funciona (IA, chave, Pix), mas vai crescer: virar um painel com seções na lateral, no estilo dos painéis de controle do OpenClaw.
+
+| Seção | O que tem |
+|---|---|
+| Inteligência | Provedor, modelo, testar conexão, baixar/trocar modelo local sem terminal (ideia do Jan) |
+| Minha empresa | Nome, CNPJ, regime (MEI/Simples), cidade, produtos e preços: vira a **memória** que o Saci usa nas respostas |
+| Pix e recebimentos | Conta Pix, nome, cidade |
+| Canais | WhatsApp, Telegram, e-mail: conectar e quem pode falar com o Saci (pareamento) |
+| Lembretes | Vencimentos (DAS, boletos, 13º) e rotinas ("toda segunda me manda…") |
+| Voz e aparência | Microfone, modelo do Whisper, tema, modo regional do tom |
+| Privacidade | O que sai da máquina, apagar tudo, exportar conversas |
+
+## Reaproveitar código open source (com crédito)
+Decisão (01/12/2026): para acelerar, o Saci pode **trazer código** de projetos com licença **MIT** ou **Apache-2.0**, melhorando e adaptando ao jeito dele. A regra é simples e obrigatória:
+
+1. Só MIT ou Apache-2.0, conferido no arquivo LICENSE do projeto na data da cópia. AGPL/GPL, "Community License" e licenças com cláusula de marca: só ideias, nunca código.
+2. Todo trecho trazido ganha uma linha em [CREDITOS.md](../CREDITOS.md): projeto, link, licença, o que veio e o que mudamos.
+3. O arquivo copiado (ou adaptado de perto) mantém no topo o aviso de copyright original. Em Apache-2.0, o NOTICE do projeto também vai junto.
+4. Nunca usar nome ou marca do outro projeto como se fosse do Saci.
 
 ## Outras formas do Saci
 - **Servidor MCP:** as ferramentas dentro do Claude Desktop, Cursor e outros agentes
