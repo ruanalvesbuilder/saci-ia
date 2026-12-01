@@ -187,13 +187,9 @@ body.lateral-fechada .marca-topo { display: flex; }
 .msg.user { align-self: flex-end; max-width: min(80%, 560px); padding: 10px 16px; border-radius: 20px 20px 6px 20px; background: var(--preenchimento-2); animation: surgir .4s var(--suave) both; }
 .msg.erro { padding: 10px 14px; border-radius: 14px; font-size: 15px; color: var(--gorro-texto); background: var(--gorro-suave); }
 
-/* Pensando: três pontos girando como um redemoinho */
+/* Pensando: o Saci pulando num pé só */
+.saci-pulando { flex: none; width: 56px; height: 56px; margin: -14px -4px -14px -8px; }
 .pensando { display: inline-flex; align-items: center; gap: 10px; min-height: 26px; color: var(--sub); font-size: 14.5px; }
-.redemoinho { position: relative; width: 20px; height: 20px; animation: girar 1.1s linear infinite; }
-.redemoinho i { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--gorro); }
-.redemoinho i:nth-child(1) { top: 0; left: 7px; }
-.redemoinho i:nth-child(2) { bottom: 1px; left: 0; opacity: .6; }
-.redemoinho i:nth-child(3) { bottom: 1px; right: 0; opacity: .3; }
 
 /* ---------- Cartões ---------- */
 .cartao { width: 100%; max-width: 520px; padding: 18px 20px; border-radius: 20px; background: var(--superficie); box-shadow: 0 0 0 1px var(--linha), var(--sombra); }

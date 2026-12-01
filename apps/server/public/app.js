@@ -88,6 +88,22 @@ function icone(nome) {
     return svg;
 }
 
+// O Saci pulando (arte do mascote, docs/marca/mascote), no lugar do "pensando". A animação está dentro do SVG.
+const SACI_PULANDO =
+    '<img class="saci-pulando no-claro" src="/logo/carregando-claro.svg" width="56" height="56" alt="">' +
+    '<img class="saci-pulando no-escuro" src="/logo/carregando-escuro.svg" width="56" height="56" alt="">';
+
+// Frases de espera, no jeito do Saci (a 1ª aparece logo; as outras se revezam).
+const ESPERA = [
+    'O Saci tá pensando…',
+    'Calma aí, tô desenrolando…',
+    'Segura que já vai…',
+    'Puxando as informações…',
+    'Fazendo a conta direitinho…',
+    'Nós tropica, mas não cai…',
+    'Quase lá, só mais um tiquinho…',
+];
+
 // Resposta do Saci: avatar à esquerda e um bloco com cartões e texto.
 function linhaSaci() {
     const linha = el('div', 'linha');
@@ -344,10 +360,16 @@ async function enviar(texto) {
 
     const { linha: aguarde, bloco: blocoAguarde } = linhaSaci();
     const pensando = el('div', 'pensando');
-    const redemoinho = el('span', 'redemoinho');
-    redemoinho.append(el('i'), el('i'), el('i'));
-    pensando.append(redemoinho, el('span', '', 'O Saci está pensando…'));
+    pensando.insertAdjacentHTML('afterbegin', SACI_PULANDO);
+    const frase = el('span', 'frase-espera', ESPERA[0]);
+    pensando.append(frase);
     blocoAguarde.append(pensando);
+    // IA local pode demorar: a frase vai mudando, no jeito do Saci.
+    let n = 0;
+    const trocarFrase = setInterval(() => {
+        n = (n + 1) % ESPERA.length || 1;
+        frase.textContent = ESPERA[n];
+    }, 3500);
     rolar();
     botao.disabled = true;
     try {
@@ -361,6 +383,7 @@ async function enviar(texto) {
         const item = { quem: 'saci', texto: dados.resposta || '', cartoes: dados.cartoes || [] };
         c.itens.push(item);
         if (dados.resposta) c.mensagens.push({ role: 'assistant', content: dados.resposta });
+        clearInterval(trocarFrase);
         aguarde.remove();
         if (c === atual) desenharItem(item);
     } catch (erro) {
@@ -368,6 +391,7 @@ async function enviar(texto) {
         c.mensagens.pop();
         const item = { quem: 'saci', texto: erro.message, erro: true };
         c.itens.push(item);
+        clearInterval(trocarFrase);
         aguarde.remove();
         if (c === atual) desenharItem(item);
     } finally {
