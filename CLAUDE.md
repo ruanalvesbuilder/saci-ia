@@ -28,12 +28,13 @@ docker compose exec ollama ollama pull qwen2.5:7b    # 1ª vez, com Ollama
 - Versão 1.1 ✅ kit brasileiro (branch `feat/kit-brasileiro`): CPF, feriados, dias úteis, extenso, boleto, telefone/DDD, placa, RENAVAM, PIS, título, bancos, parcelamento; biblioteca 0.2.0; 54 testes; GitHub Actions.
 - Personalidade v1 + ferramentas de negócio ✅ (biblioteca 0.3.0): sócios/Simples/MEI no CNPJ, preço de venda, ponto de equilíbrio, 13º, férias, link WhatsApp, cotação PTAX, Selic/CDI/IPCA; 14 ferramentas no chat; 72 testes.
 - Próximos da caixa de ferramentas (ROADMAP): Calculadora de Tributos da Receita (CBS/IBS), recibo/orçamento em PDF, QR Code de link, busca de CNAE, servidor MCP, modo consultor (RAG com fontes oficiais).
+- Homologação 01/12: 6 problemas achados com IA real e corrigidos (ver `docs/HOMOLOGACAO.md`); cartões na tela para todas as ferramentas.
 - Ciclo 3 ⏳ homologação real e lançamento:
-  - [ ] Rodar com Ollama local e com Claude (`SACI_PROVEDOR=anthropic`)
-  - [ ] Consultar CNPJ e CEP reais (BrasilAPI)
+  - [x] Rodar com Ollama local (qwen2.5:7b em CPU, 01/12) · [ ] com Claude (precisa de chave)
+  - [x] Consultar CNPJ e CEP reais (BrasilAPI) — `npm run homologar`
   - [ ] Ler o QR Pix no app de um banco
-  - [ ] `docker compose up` do zero
-  - [ ] Prints da tela no README + vídeo curto
+  - [x] `docker compose up` do zero
+  - [x] Prints da tela no README (`docs/prints`) · [ ] vídeo curto
   - [x] GitHub Actions rodando `npm test`
   - [ ] Publicar `@saci-ia/ferramentas-br` no npm
   - [ ] Deixar o repositório público
