@@ -39,6 +39,21 @@ test('cotação em dia sem pregão e moeda inválida', async () => {
     await assert.rejects(cotacaoMoeda('dolar'), /3 letras/);
 });
 
+test('cotação sem data volta para o último dia útil com PTAX', async () => {
+    const urls: string[] = [];
+    let chamadas = 0;
+    const f = (async (u: string) => {
+        urls.push(u);
+        chamadas++;
+        if (chamadas === 1) return new Response('{}', { status: 404 });
+        return new Response(JSON.stringify({ cotacoes: [{ cotacao_compra: 5.5, cotacao_venda: 5.51, tipo_boletim: 'FECHAMENTO PTAX' }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const c = await cotacaoMoeda('USD', undefined, { fetch: f });
+    assert.equal(c.venda, 5.51);
+    assert.equal(urls.length, 2);
+    assert.notEqual(urls[0], urls[1]);
+});
+
 test('taxa Selic', async () => {
     const { f, urls } = fetchQueGuarda(200, { nome: 'SELIC', valor: 15 });
     assert.deepEqual(await consultarTaxa('selic', { fetch: f }), { nome: 'SELIC', valor: 15 });
