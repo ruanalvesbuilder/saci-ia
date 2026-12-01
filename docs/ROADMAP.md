@@ -104,6 +104,21 @@ O Saci sabe o que está acontecendo agora, sem esperar o modelo ser atualizado.
 
 **Regras:** sempre mostrar a fonte e a data; nunca inventar notícia nem completar o que a fonte não diz; cache de alguns minutos para não abusar do serviço; confirmar os termos de uso de cada RSS antes de lançar. **Uso no negócio:** ideias de post e de promoção ligadas ao assunto do dia (Black Friday, jogo do Brasil, feriado).
 
+## Referências open source (pesquisa de 01/12/2026)
+Licenças conferidas no arquivo LICENSE de cada projeto. Regra: copiar **ideias** à vontade; código só de projeto MIT/Apache, mantendo o aviso de copyright.
+
+| Projeto | Licença | O que trazer para o Saci |
+|---|---|---|
+| [OpenClaw](https://github.com/openclaw/openclaw) (antes Clawdbot/Moltbot) | MIT | Atender por **Telegram/WhatsApp** com o mesmo agente; **lembretes agendados** (DAS, boleto, cobrar cliente) no estilo "heartbeat"; **memória** simples da empresa em arquivo; pasta de **skills/plugins**; pareamento de quem pode falar com o bot |
+| [LibreChat](https://github.com/danny-avila/LibreChat) | MIT | Presets/assistentes salvos; trocar de modelo no meio da conversa |
+| [AnythingLLM](https://github.com/Mintplex-Labs/anything-llm) | MIT | "Espaços" com documentos próprios (base do modo consultor/RAG); widget para pôr o Saci no site da empresa |
+| [Jan](https://github.com/janhq/jan) | Apache-2.0 | Baixar e trocar modelo local pela tela, sem terminal |
+| Open WebUI | Licença própria com cláusula de marca (não é MIT) | Só inspiração (prompts salvos, RAG); não copiar código |
+| Lobe Chat | LobeHub Community License (restringe derivados) | Só inspiração de UX |
+| Khoj | AGPL-3.0 (incompatível com MIT) | Só a ideia de automações agendadas |
+
+**Prioridade sugerida (valor ÷ esforço):** 1) personalidade v2 ✅ · 2) memória da empresa · 3) canal Telegram, depois WhatsApp oficial · 4) lembretes de vencimento · 5) modo consultor com documentos.
+
 ## Outras formas do Saci
 - **Servidor MCP:** as ferramentas dentro do Claude Desktop, Cursor e outros agentes
 - **WhatsApp:** o mesmo chat atendendo pelo WhatsApp da empresa (integração Waxis)

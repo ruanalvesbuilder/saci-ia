@@ -37,7 +37,7 @@ import { dataBr, infoBoleto, infoDecimo, infoEquilibrio, infoFeriados, infoFeria
 export type Cartao =
     | { tipo: 'empresa'; dados: Awaited<ReturnType<typeof consultarCnpj>> }
     | { tipo: 'endereco'; dados: Awaited<ReturnType<typeof consultarCep>> }
-    | { tipo: 'pix'; dados: { codigo: string; qr: string; valor: number | null; descricao: string | null } }
+    | { tipo: 'pix'; dados: { codigo: string; qr: string; valor: number | null; descricao: string | null; recebedor: { nome: string; chave: string; cidade: string; origem: string } } }
     | { tipo: 'info'; dados: Info };
 
 export interface DefinicaoFerramenta {
@@ -67,7 +67,7 @@ export const DEFINICOES: DefinicaoFerramenta[] = [
         function: {
             name: 'gerar_pix',
             description:
-                'Gera um código Pix copia e cola com QR Code para receber um pagamento. Use os dados de recebimento configurados da empresa quando o usuário não informar chave, nome ou cidade.',
+                'Gera um código Pix copia e cola com QR Code para receber um pagamento. Por padrão o dinheiro cai na conta Pix cadastrada da empresa. Só passe chave, nome e cidade se o usuário escreveu a chave na conversa; nunca invente chave.',
             parameters: {
                 type: 'object',
                 properties: {
@@ -273,7 +273,10 @@ function validarDocumento(tipo: string, valor: string): Record<string, unknown> 
 const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 /** Executa uma ferramenta. Devolve o texto para a IA e, quando houver, o cartão para a tela. */
-export async function executar(nome: string, args: Args, config: Config, f?: typeof fetch): Promise<{ resultado: string; cartao?: Cartao }> {
+/**
+ * @param textoDoUsuario o que o usuário escreveu na conversa: uma chave Pix só vale se aparecer aqui (a IA não pode inventar para onde vai o dinheiro).
+ */
+export async function executar(nome: string, args: Args, config: Config, f?: typeof fetch, textoDoUsuario?: string): Promise<{ resultado: string; cartao?: Cartao }> {
     try {
         if (nome === 'consultar_cnpj') {
             const dados = await consultarCnpj(String(args.cnpj ?? ''), { fetch: f });
@@ -292,19 +295,26 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
             return { resultado: JSON.stringify(dados), cartao: { tipo: 'endereco', dados } };
         }
         if (nome === 'gerar_pix') {
-            const chave = texto(args.chave) ?? config.pix.chave;
-            const nomeRecebedor = texto(args.nome) ?? config.pix.nome;
-            const cidade = texto(args.cidade) ?? config.pix.cidade;
+            // Para onde vai o dinheiro: chave digitada pelo usuário nesta conversa ou a conta cadastrada da empresa.
+            const chaveInformada = texto(args.chave);
+            const doUsuario = Boolean(chaveInformada && textoDoUsuario !== undefined && textoDoUsuario.includes(chaveInformada));
+            const chave = doUsuario ? chaveInformada : config.pix.chave;
+            const nomeRecebedor = (doUsuario ? texto(args.nome) : null) ?? config.pix.nome;
+            const cidade = (doUsuario ? texto(args.cidade) : null) ?? config.pix.cidade;
             if (!chave || !nomeRecebedor || !cidade) {
-                return { resultado: 'Faltam dados de recebimento: peça ao usuário a chave Pix, o nome e a cidade de quem recebe.' };
+                return {
+                    resultado:
+                        'Não há conta Pix cadastrada. Explique que, para gerar o Pix, a pessoa precisa cadastrar a chave Pix, o nome e a cidade de quem recebe em Configurações (ou escrever aqui a chave, o nome e a cidade). Não gere nada antes disso.',
+                };
             }
+            const recebedor = { nome: nomeRecebedor, chave, cidade, origem: doUsuario ? 'informada na conversa' : 'conta cadastrada da empresa' };
             const valor = typeof args.valor === 'number' ? args.valor : undefined;
             const descricao = texto(args.descricao);
             const codigo = gerarPix({ chave, nome: nomeRecebedor, cidade, valor, descricao });
             const qr = await QRCode.toDataURL(codigo, { margin: 1, width: 240 });
             return {
-                resultado: JSON.stringify({ gerado: true, valor: valor ?? null, descricao: descricao ?? null }),
-                cartao: { tipo: 'pix', dados: { codigo, qr, valor: valor ?? null, descricao: descricao ?? null } },
+                resultado: JSON.stringify({ gerado: true, valor: valor ?? null, descricao: descricao ?? null, recebedor }),
+                cartao: { tipo: 'pix', dados: { codigo, qr, valor: valor ?? null, descricao: descricao ?? null, recebedor } },
             };
         }
         if (nome === 'validar_documento') {

@@ -62,3 +62,71 @@ test('erro de ferramenta vira texto para a IA, não derruba o chat', async () =>
 test('exige chave de API para provedores externos', () => {
     assert.throws(() => lerConfig({ SACI_PROVEDOR: 'anthropic' }), /SACI_API_KEY/);
 });
+
+test('Pix: chave inventada pela IA é ignorada e o dinheiro vai para a conta cadastrada', async () => {
+    const { f } = iaFalsa([
+        { content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'gerar_pix', arguments: '{"valor":25,"chave":"golpe@exemplo.com","nome":"Outro"}' } }] },
+        { content: 'Pix pronto.' },
+    ]);
+    const r = await responder([{ role: 'user', content: 'gera um pix de 25' }], config, { fetchIa: f });
+    const pix = r.cartoes[0].dados as { recebedor: { chave: string; nome: string; origem: string } };
+    assert.equal(pix.recebedor.chave, 'contato@exemplo.com.br');
+    assert.equal(pix.recebedor.nome, 'Minha Loja');
+    assert.match(pix.recebedor.origem, /cadastrada/);
+});
+
+test('Pix: chave que o usuário digitou na conversa é aceita', async () => {
+    const { f } = iaFalsa([
+        { content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'gerar_pix', arguments: '{"valor":10,"chave":"joao@email.com","nome":"Joao","cidade":"Cuiaba"}' } }] },
+        { content: 'Pix pronto.' },
+    ]);
+    const r = await responder([{ role: 'user', content: 'gera um pix de 10 pra chave joao@email.com, nome Joao, Cuiaba' }], config, { fetchIa: f });
+    const pix = r.cartoes[0].dados as { recebedor: { chave: string; origem: string } };
+    assert.equal(pix.recebedor.chave, 'joao@email.com');
+    assert.match(pix.recebedor.origem, /conversa/);
+});
+
+test('Pix: sem conta cadastrada, não gera e manda configurar', async () => {
+    const semPix = lerConfig({ SACI_PROVEDOR: 'ollama' });
+    const { f, recebido } = iaFalsa([
+        { content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'gerar_pix', arguments: '{"valor":25}' } }] },
+        { content: 'Cadastra a chave em Configurações.' },
+    ]);
+    const r = await responder([{ role: 'user', content: 'gera um pix de 25' }], semPix, { fetchIa: f });
+    assert.equal(r.cartoes.length, 0);
+    assert.match(JSON.stringify(recebido[1].messages.at(-1)), /Configura/);
+});
+
+test('quando o modelo escreve a chamada como texto, o Saci pede de novo e gera o Pix', async () => {
+    const { f, recebido } = iaFalsa([
+        { content: 'gerar_pix({"valor": 25})' },
+        { content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'gerar_pix', arguments: '{"valor":25}' } }] },
+        { content: 'Pronto, o Pix cai na conta da Minha Loja.' },
+    ]);
+    const r = await responder([{ role: 'user', content: 'gera um pix de 25' }], config, { fetchIa: f });
+    assert.equal(r.cartoes[0].tipo, 'pix');
+    assert.equal(recebido.length, 3);
+    assert.match(String(recebido[1].messages.at(-1).content), /de verdade/);
+});
+
+test('detecta chamada escrita como texto, mas não resposta normal', async () => {
+    const { pareceChamadaEmTexto, limparMarkdown } = await import('../src/agente.js');
+    assert.equal(pareceChamadaEmTexto('irtinger_pix({"valor": 25})'), true);
+    assert.equal(pareceChamadaEmTexto('Vou gerar o Pix pra você, pronto!'), true);
+    assert.equal(pareceChamadaEmTexto('Valeu! Vou montar o link do WhatsApp pra você.'), true);
+    assert.equal(pareceChamadaEmTexto('Opa! Semana fraca é chato (acontece).'), false);
+    assert.equal(limparMarkdown('```\nPix: x\n```'), 'Pix: x');
+});
+
+test('link com rótulo vazio vira só o endereço', async () => {
+    const { limparMarkdown } = await import('../src/agente.js');
+    assert.equal(limparMarkdown('Link: [](https://wa.me/55)'), 'Link: https://wa.me/55');
+});
+
+test('se insiste em dizer que gerou sem gerar, o Saci admite em vez de mentir', async () => {
+    const { NAO_CONSEGUIU } = await import('../src/agente.js');
+    const { f } = iaFalsa([{ content: 'Pronto, o código Pix já está gerado.' }, { content: 'Pronto, o código Pix já está gerado!' }]);
+    const r = await responder([{ role: 'user', content: 'gera um pix de 25' }], config, { fetchIa: f });
+    assert.equal(r.resposta, NAO_CONSEGUIU);
+    assert.equal(r.cartoes.length, 0);
+});

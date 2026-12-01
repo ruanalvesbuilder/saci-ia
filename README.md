@@ -1,61 +1,77 @@
 # Saci IA
 
-**O assistente de IA brasileiro, open source, que roda na sua empresa.**
+**O sócio esperto do seu negócio. Brasileiro, de graça e rodando no seu computador.**
 
-O Saci IA não é um chatbot traduzido. Ele já vem sabendo trabalhar no Brasil: consulta CNPJ, encontra CEP, gera Pix, conhece os feriados e entende o jeito brasileiro de fazer negócio. Ele roda na sua máquina ou no seu servidor, com modelos gratuitos locais ou com o provedor de IA que você preferir, e os seus dados ficam com você.
+O Saci IA é um assistente de inteligência artificial feito para quem tem negócio pequeno no Brasil: loja, prestador de serviço, MEI, quem vende no WhatsApp. Ele fala como gente (nada de "Certamente! Espero ter ajudado"), já vem sabendo trabalhar no Brasil (CNPJ, Pix, boleto, feriado, 13º, preço de venda) e pensa como sócio: responde e já dá a dica prática ou faz o próximo passo por você.
 
 > Projeto de [Ruan Alves](https://instagram.com/ruanalves.br) · *Muita gente ensina. Eu construo.*
 
-> 🚧 **Versão 0.1 em teste.** Acompanhe o [roadmap](docs/ROADMAP.md).
+> 🚧 **Em teste, lançamento em janeiro de 2027.** Acompanhe o [roadmap](docs/ROADMAP.md).
+
+![Tela inicial do Saci IA](docs/prints/01-inicio.png)
+
+## Feito para quem não tem dinheiro sobrando
+
+- **Custo zero:** com a IA local (Ollama), você não paga nada, nunca. Não precisa de cartão, conta ou assinatura.
+- **Só precisa de um computador:** 8 GB de RAM rodam (16 GB fica folgado). Sem placa de vídeo ele funciona, só fica mais devagar. Na instalação precisa de internet uma vez, para baixar uns 5 GB.
+- **Funciona sem internet** depois de instalado. Só as consultas de fora precisam dela:
+
+| Funciona sem internet | Precisa de internet |
+|---|---|
+| Conversa, dicas de negócio, Pix com QR Code, preço de venda e margem, 13º e férias, feriados e dias úteis, CPF e documentos, boleto, parcelamento, link de WhatsApp, valor por extenso, microfone | Consulta de CNPJ e CEP, bancos, cotação do dólar, Selic/CDI/IPCA (vêm da BrasilAPI e do Banco Central) |
+
+- **Seus dados ficam com você:** conversas no seu navegador, nada vai para empresa nenhuma. Se quiser mais esperteza, dá para ligar o Claude ou a OpenAI nas Configurações (aí cobra por uso, e a tela avisa que os dados saem da máquina).
 
 ## Veja funcionando
 
-Prints reais, com IA local (Ollama `qwen2.5:7b`) e dados públicos de verdade:
+Prints reais, com a IA local (Ollama `qwen2.5:7b`, em CPU):
 
 | | |
 |---|---|
-| ![Preço de venda com margem e imposto](docs/prints/02-preco.png) | ![Consulta de CNPJ com sócios](docs/prints/03-cnpj.png) |
-| ![Pix com QR Code](docs/prints/04-pix.png) | ![Link de WhatsApp com QR Code](docs/prints/06-whatsapp.png) |
-| ![Dias úteis](docs/prints/05-dias-uteis.png) | ![13º salário](docs/prints/07-13o.png) |
+| ![Pix com QR Code mostrando quem recebe](docs/prints/02-pix.png) | ![O Saci dando dica de venda e montando o link do WhatsApp](docs/prints/03-socio.png) |
+| ![Configurações: escolher a IA e o Pix da empresa](docs/prints/04-configuracoes.png) | ![No celular, tema escuro](docs/prints/05-celular.png) |
 
-Como foi testado e o que a homologação encontrou: [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md).
+> **Sendo sincero:** o modelo local pequeno às vezes escorrega no estilo ou esquece de usar uma ferramenta. O Saci confere: se a IA disser que fez algo sem ter feito, ele admite em vez de mentir. Com o Claude o jeito de falar sai bem melhor. Como foi testado: [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md).
 
 ## O que ele faz
 
-- 💬 **Chat em português** com personalidade brasileira
-- 🏢 **Consulta de CNPJ:** "me fala dessa empresa: 12.345.678/0001-90"
-- 📍 **Busca de CEP** e endereço
-- 💸 **QR Code Pix** com valor e descrição
-- 🔒 **Roda local** (Ollama) ou com Claude/OpenAI, conforme a escolha de cada empresa
+- 💬 **Fala como sócio, não como robô:** curto, estilo WhatsApp, com dica prática no fim ([como pensamos a personalidade](docs/PERSONALIDADE.md))
+- 💸 **Pix com QR Code** que sempre mostra **quem recebe**: só usa a conta cadastrada nas Configurações ou a chave que você digitou. A IA não consegue inventar para onde vai o dinheiro, e o Saci nunca movimenta dinheiro.
+- 🏢 **Checa empresa pelo CNPJ:** situação, sócios, Simples e MEI
+- 🧮 **Contas sem chute:** preço de venda, margem, imposto, ponto de equilíbrio, parcelas, 13º e férias
+- 📅 **Feriados e prazos** em dias úteis
+- 📲 **Link de WhatsApp** com mensagem pronta e QR Code
+- 🎤 **Fala em vez de digitar:** Whisper rodando na sua máquina
+- 🗂️ **Histórico de conversas** com fixar, renomear e apagar, tema claro e escuro, funciona no celular
+- ⚙️ **Configurações na tela:** trocar a IA (local, Claude ou OpenAI) e o Pix da empresa, com senha de administração
 - 🐳 **Instala com um comando:** `docker compose up`
 
-### Novo na versão 1.1: kit brasileiro
+### Pergunte ao Saci
 
-| Pergunte ao Saci | Ferramenta |
+| Pergunta | O que acontece |
 |---|---|
-| "Esse CPF é válido? 529.982.247-25" | CPF, CNPJ, PIS/PASEP, título de eleitor, RENAVAM, placa e telefone |
-| "Lê esse boleto pra mim" | Boleto bancário: banco, valor e vencimento, conferindo os dígitos |
-| "Quais os feriados de 2027?" | Feriados nacionais e pontos facultativos |
-| "Se eu entregar em 10 dias úteis, cai quando?" | Dias úteis: verificar, próximo, somar e contar |
-| "Escreve R$ 1.234,56 por extenso" | Valor por extenso para recibo e contrato |
-| "Quanto fica 1.000 em 12x com 2% ao mês?" | Parcelamento pela tabela Price |
-| "Qual banco é o 260?" | Bancos pelo código de compensação |
+| "tô com pouco movimento essa semana, o que eu faço?" | Dica prática e oferta de montar o link do WhatsApp com a promoção |
+| "gera um Pix de R$ 25 para o pedido 123" | QR Code e copia e cola, mostrando para quem vai o dinheiro |
+| "Meu custo é R$ 80, quanto cobro com 40% de margem e 6% de imposto?" | Preço de venda calculado pela ferramenta |
 | "Quem são os sócios dessa empresa? Ela é do Simples?" | CNPJ com quadro de sócios, Simples, MEI e porte |
-| "Meu custo é R$ 80, quanto cobro com 40% de margem e 6% de imposto?" | Preço de venda e ponto de equilíbrio |
+| "Se eu entregar em 10 dias úteis, cai quando?" | Data certa, pulando fim de semana e feriado |
+| "Esse CPF é válido? 529.982.247-25" | CPF, CNPJ, PIS, título, RENAVAM, placa e telefone |
+| "Lê esse boleto pra mim" | Banco, valor e vencimento, conferindo os dígitos |
 | "Quanto dá o 13º de quem ganha R$ 3.000 e entrou em agosto?" | 13º e férias (valores brutos) |
-| "Faz um link de WhatsApp pro meu cliente pedir orçamento" | Link wa.me com mensagem pronta |
-| "Quanto tá o dólar? E a Selic?" | Cotação PTAX do Banco Central, Selic, CDI e IPCA |
-
-O jeito de falar do Saci está em [docs/PERSONALIDADE.md](docs/PERSONALIDADE.md).
+| "Quanto tá o dólar? E a Selic?" | PTAX do Banco Central, Selic, CDI e IPCA |
 
 Tudo isso vem da biblioteca [`@saci-ia/ferramentas-br`](packages/ferramentas-br/README.md), sem dependências e quase toda sem internet. Dá para usar em qualquer projeto Node.
+
+## O que vem por aí
+
+Atender pelo **WhatsApp e Telegram**, **memória da empresa** (seu CNPJ, regime, produtos), **lembretes** ("o DAS vence dia 20"), **modo consultor** com lei e fonte oficial, **notícias do dia** para ideias de venda e o **servidor MCP**. Detalhes e referências open source no [roadmap](docs/ROADMAP.md).
 
 ## Instalação (Docker)
 
 ```bash
 git clone https://github.com/ruanalvesbuilder/saci-ia.git
 cd saci-ia
-cp .env.example .env          # ajuste o provedor e os dados do seu Pix
+cp .env.example .env          # opcional: dá para ajustar tudo depois pela tela
 docker compose up -d --build
 docker compose exec ollama ollama pull qwen2.5:7b   # só na primeira vez, com Ollama
 ```
