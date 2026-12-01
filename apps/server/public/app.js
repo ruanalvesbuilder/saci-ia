@@ -152,6 +152,14 @@ function cartaoPix(d) {
     const info = el('div');
     info.append(el('h3', '', d.valor ? moeda(d.valor) : 'Valor livre'));
     if (d.descricao) info.append(el('p', '', d.descricao));
+    // Para quem vai o dinheiro: sempre à vista, para a pessoa conferir antes de mandar.
+    if (d.recebedor) {
+        const quem = el('dl', 'recebedor');
+        quem.append(el('dt', '', 'Recebe'), el('dd', '', `${d.recebedor.nome} · ${d.recebedor.cidade}`));
+        quem.append(el('dt', '', 'Chave'), el('dd', '', d.recebedor.chave));
+        info.append(quem);
+        info.append(el('p', 'nota', d.recebedor.origem === 'informada na conversa' ? 'Chave que você informou na conversa.' : 'Conta Pix cadastrada em Configurações.'));
+    }
     const copiar = el('button', 'copiar', 'Copiar Pix');
     copiar.type = 'button';
     copiar.addEventListener('click', async () => {
