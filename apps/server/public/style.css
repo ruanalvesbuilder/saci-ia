@@ -301,3 +301,39 @@ body.lateral-fechada .marca-topo { display: flex; }
     .topo { background: var(--bg); }
     .entrada { background: var(--superficie); }
 }
+
+/* Configurações: botão na barra lateral e painel estilo folha (sheet) */
+.abrir-config { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; margin: 6px 0 4px; padding: 0 10px; border-radius: 10px; font-size: 14px; color: var(--fg); text-align: left; transition: background-color .2s ease; }
+.abrir-config:hover { background: var(--preenchimento); }
+.abrir-config svg { color: var(--sub); }
+.painel { width: min(520px, calc(100vw - 24px)); max-height: min(88vh, 760px); padding: 0; border: 0; border-radius: 22px; color: var(--fg); background: var(--superficie); box-shadow: 0 0 0 1px var(--linha), var(--sombra-alta); overflow: auto; }
+.painel[open] { animation: surgir .32s var(--suave) both; }
+.painel::backdrop { background: rgb(8 12 10 / 38%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.painel-topo { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 12px 22px; background: var(--superficie); border-bottom: 1px solid var(--linha); }
+.painel-topo h2 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.painel-corpo { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px 22px; }
+.painel-corpo[hidden] { display: none; }
+.painel-texto { margin: 2px 0 8px; font-size: 13px; line-height: 1.5; color: var(--sub); }
+.painel-texto code { font-size: 12px; padding: 1px 5px; border-radius: 6px; background: var(--preenchimento); }
+.grupo { margin: 0 0 14px; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; }
+.grupo[hidden], #bloco-chave[hidden] { display: none; }
+#bloco-chave { display: flex; flex-direction: column; gap: 6px; }
+.grupo-titulo { padding: 0; margin-bottom: 8px; font-size: 12px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--sub); }
+.campo-rotulo { margin-top: 6px; font-size: 13px; font-weight: 550; }
+.campo-texto { width: 100%; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--linha-forte); background: var(--bg); color: var(--fg); font: inherit; font-size: 15px; transition: border-color .2s ease, box-shadow .2s ease; }
+.campo-texto:focus-visible { outline: 0; border-color: var(--gorro); box-shadow: 0 0 0 4px var(--gorro-suave); }
+.segmentado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 12px; background: var(--preenchimento-2); }
+.segmentado label { position: relative; }
+.segmentado input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.segmentado span { display: grid; place-items: center; min-height: 36px; padding: 0 6px; border-radius: 9px; font-size: 13.5px; font-weight: 550; color: var(--sub); text-align: center; transition: background-color .2s ease, color .2s ease, box-shadow .2s ease; }
+.segmentado input:checked + span { color: var(--fg); background: var(--superficie); box-shadow: 0 1px 3px rgb(0 0 0 / 12%), 0 0 0 1px var(--linha); }
+.segmentado input:focus-visible + span { outline: 2px solid var(--gorro); outline-offset: 1px; }
+.painel-status { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: var(--preenchimento); }
+.painel-status[hidden] { display: none; }
+.painel-status.ok { color: var(--mata, #1f7a4f); background: var(--mata-suave, rgb(31 122 79 / 10%)); }
+.painel-status.erro { color: var(--gorro-texto); background: var(--gorro-suave); }
+.painel-acoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.botao-primario, .botao-secundario { min-height: 40px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; font-weight: 600; transition: background-color .2s ease, transform .2s var(--suave); }
+.botao-primario { color: var(--sobre-gorro); background: var(--gorro); }
+.botao-secundario { color: var(--fg); background: var(--preenchimento-2); }
+.botao-primario:active, .botao-secundario:active { transform: scale(.97); }

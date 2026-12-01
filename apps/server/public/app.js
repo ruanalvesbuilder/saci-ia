@@ -1,5 +1,6 @@
 // Chat do Saci IA. As conversas ficam só neste navegador (localStorage); nada é salvo no servidor.
 import { ligarMicrofone } from './microfone.js';
+import './configuracoes.js';
 
 const conversa = document.getElementById('conversa');
 const form = document.getElementById('form');
@@ -395,6 +396,22 @@ campo.addEventListener('keydown', (e) => {
 conversa.addEventListener('click', (e) => {
     const s = e.target.closest('[data-sugestao]');
     if (s) enviar(s.dataset.sugestao);
+});
+
+// Depois de salvar nas Configurações, o topo mostra o provedor novo sem recarregar.
+function mostrarProvedor(info) {
+    document.getElementById('provedor').textContent = `${info.provedor} · ${info.modelo}`;
+    const selo = document.getElementById('selo');
+    const aviso = info.local ? 'Dados na sua máquina' : 'IA externa: dados saem da máquina';
+    selo.replaceChildren(el('span', 'selo-longo', aviso), el('span', 'selo-curto', info.local ? '100% local' : 'IA externa'));
+    selo.title = aviso;
+    selo.classList.toggle('externo', !info.local);
+}
+document.addEventListener('saci:config', () => {
+    fetch('/api/config')
+        .then((r) => r.json())
+        .then(mostrarProvedor)
+        .catch(() => {});
 });
 
 fetch('/api/info')
