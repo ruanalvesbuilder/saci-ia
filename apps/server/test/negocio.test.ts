@@ -32,3 +32,10 @@ test('personalidade v1 no prompt de sistema', () => {
     assert.match(SISTEMA, /nunca movimenta dinheiro/);
     assert.match(SISTEMA, /Não finja ser humano/);
 });
+
+test('limpa markdown da resposta da IA', async () => {
+    const { limparMarkdown } = await import('../src/agente.js');
+    assert.equal(limparMarkdown('Aqui: ![Link](https://wa.me/55?text=oi)'), 'Aqui: https://wa.me/55?text=oi');
+    assert.equal(limparMarkdown('É o **Banco do Brasil**.'), 'É o Banco do Brasil.');
+    assert.equal(limparMarkdown('## Título\nVeja [o site](https://x.com)'), 'Título\nVeja o site: https://x.com');
+});
