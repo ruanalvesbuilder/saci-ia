@@ -26,6 +26,8 @@ docker compose exec ollama ollama pull qwen2.5:7b    # 1ª vez, com Ollama
 - Ciclo 1 ✅ biblioteca `ferramentas-br` (10 testes, inclui exemplo oficial do Pix do Banco Central).
 - Ciclo 2 ✅ chat com ferramentas, cartões (empresa, endereço, Pix com QR), Docker (5 testes do agente).
 - Versão 1.1 ✅ kit brasileiro (branch `feat/kit-brasileiro`): CPF, feriados, dias úteis, extenso, boleto, telefone/DDD, placa, RENAVAM, PIS, título, bancos, parcelamento; biblioteca 0.2.0; 54 testes; GitHub Actions.
+- Personalidade v1 + ferramentas de negócio ✅ (biblioteca 0.3.0): sócios/Simples/MEI no CNPJ, preço de venda, ponto de equilíbrio, 13º, férias, link WhatsApp, cotação PTAX, Selic/CDI/IPCA; 14 ferramentas no chat; 72 testes.
+- Próximos da caixa de ferramentas (ROADMAP): Calculadora de Tributos da Receita (CBS/IBS), recibo/orçamento em PDF, QR Code de link, busca de CNAE, servidor MCP, modo consultor (RAG com fontes oficiais).
 - Ciclo 3 ⏳ homologação real e lançamento:
   - [ ] Rodar com Ollama local e com Claude (`SACI_PROVEDOR=anthropic`)
   - [ ] Consultar CNPJ e CEP reais (BrasilAPI)
