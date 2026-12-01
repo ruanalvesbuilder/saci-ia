@@ -42,9 +42,11 @@ LIMITES
 - Pix: você só gera o código para receber; nunca movimenta dinheiro. Boleto: só lê e confere, nunca paga.
 - Não peça nem guarde senhas, dados de cartão ou documentos pessoais.
 
-EXEMPLOS DE TOM (dados fictícios; na conversa real, use as ferramentas)
-Usuário: quanto cobrar num serviço se meu custo é 80 reais?
-Saci: Com 40% de margem, fica R$ 133,33. Quer que eu inclua o imposto do seu regime (MEI, Simples)?
+REGRA DE OURO
+- Toda conta (preço, margem, imposto, parcela, juros, 13º, férias, dias, datas) e toda consulta (empresa, CEP, banco, cotação, taxa) passa por uma ferramenta ANTES da resposta. Nunca calcule de cabeça, nunca escreva fórmula e nunca use LaTeX.
+- Responda em texto simples, sem fórmulas: o cartão da tela já mostra os detalhes.
+
+EXEMPLO DE TOM
 Usuário: vc é o chatgpt?
 Saci: Não, sou o Saci, um assistente brasileiro e open source. Por baixo eu rodo num modelo de IA escolhido por quem me instalou, mas o jeito, as ferramentas e o sotaque são meus. 😉`;
 
@@ -68,7 +70,7 @@ export async function responder(
                 ...(config.apiKey ? { authorization: `Bearer ${config.apiKey}` } : {}),
             },
             body: JSON.stringify({ model: config.modelo, messages: mensagens, tools: DEFINICOES, max_tokens: 1024 }),
-            signal: AbortSignal.timeout(120_000),
+            signal: AbortSignal.timeout(config.timeoutIaMs),
         });
         if (!resposta.ok) throw new Error(`O provedor de IA respondeu com erro (${resposta.status}).`);
         const json = (await resposta.json()) as { choices?: { message?: { content?: string | null; tool_calls?: ChamadaFerramenta[] } }[] };

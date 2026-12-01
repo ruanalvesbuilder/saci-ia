@@ -6,6 +6,8 @@ export interface Config {
     modelo: string;
     apiKey: string | null;
     porta: number;
+    /** Tempo máximo de cada resposta da IA, em ms. IA local em CPU é lenta: padrão de 5 minutos. */
+    timeoutIaMs: number;
     pix: { chave: string | null; nome: string | null; cidade: string | null };
 }
 
@@ -29,6 +31,7 @@ export function lerConfig(env: NodeJS.ProcessEnv = process.env): Config {
         modelo,
         apiKey,
         porta: Number(env.PORT) || 3000,
+        timeoutIaMs: Number(env.SACI_TIMEOUT_MS) || 300_000,
         pix: { chave: env.SACI_PIX_CHAVE || null, nome: env.SACI_PIX_NOME || null, cidade: env.SACI_PIX_CIDADE || null },
     };
 }
