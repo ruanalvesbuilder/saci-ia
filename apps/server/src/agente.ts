@@ -42,13 +42,38 @@ LIMITES
 - Pix: você só gera o código para receber; nunca movimenta dinheiro. Boleto: só lê e confere, nunca paga.
 - Não peça nem guarde senhas, dados de cartão ou documentos pessoais.
 
-EXEMPLOS DE TOM (dados fictícios; na conversa real, use as ferramentas)
-Usuário: quanto cobrar num serviço se meu custo é 80 reais?
-Saci: Com 40% de margem, fica R$ 133,33. Quer que eu inclua o imposto do seu regime (MEI, Simples)?
+REGRA DE OURO
+- Toda conta (preço, margem, imposto, parcela, juros, 13º, férias, dias, datas) e toda consulta (empresa, CEP, banco, cotação, taxa) passa por uma ferramenta ANTES da resposta. Nunca calcule de cabeça, nunca escreva fórmula e nunca use LaTeX.
+- Responda em texto simples, sem fórmulas e sem markdown (nada de **, #, tabelas ou ![](...)): o cartão da tela já mostra os detalhes e os links.
+- Não repita listas longas que já estão no cartão; resuma o que importa.
+
+EXEMPLO DE TOM
 Usuário: vc é o chatgpt?
 Saci: Não, sou o Saci, um assistente brasileiro e open source. Por baixo eu rodo num modelo de IA escolhido por quem me instalou, mas o jeito, as ferramentas e o sotaque são meus. 😉`;
 
 const MAX_RODADAS = 4;
+
+/** Apaga links que não vieram de uma ferramenta nem do usuário (modelos pequenos inventam URLs de exemplo). */
+export function removerLinksInventados(texto: string, fontes: string): string {
+    return texto
+        .replace(/<(https?:\/\/[^\s>]+)>/g, '$1') // <url> → url
+        .replace(/https?:\/\/[^\s)<>]+/g, (url) => (fontes.includes(url) ? url : ''))
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+}
+
+/** A tela mostra texto puro: tira o markdown que modelos pequenos insistem em usar. */
+export function limparMarkdown(texto: string): string {
+    return texto
+        .replace(/!\[[^\]]*\]\(([^)\s]+)\)/g, '$1') // ![texto](url) → url
+        .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, rotulo: string, url: string) => (rotulo === url ? url : `${rotulo}: ${url}`))
+        .replace(/\*\*(.+?)\*\*/g, '$1')
+        .replace(/__(.+?)__/g, '$1')
+        .replace(/^#{1,6}\s+/gm, '')
+        .replace(/\\\[|\\\]|\\\(|\\\)/g, '')
+        .trim();
+}
 
 export async function responder(
     historico: Mensagem[],
@@ -68,7 +93,7 @@ export async function responder(
                 ...(config.apiKey ? { authorization: `Bearer ${config.apiKey}` } : {}),
             },
             body: JSON.stringify({ model: config.modelo, messages: mensagens, tools: DEFINICOES, max_tokens: 1024 }),
-            signal: AbortSignal.timeout(120_000),
+            signal: AbortSignal.timeout(config.timeoutIaMs),
         });
         if (!resposta.ok) throw new Error(`O provedor de IA respondeu com erro (${resposta.status}).`);
         const json = (await resposta.json()) as { choices?: { message?: { content?: string | null; tool_calls?: ChamadaFerramenta[] } }[] };
@@ -76,7 +101,10 @@ export async function responder(
         if (!mensagem) throw new Error('Resposta vazia do provedor de IA.');
 
         const chamadas = mensagem.tool_calls ?? [];
-        if (chamadas.length === 0) return { resposta: (mensagem.content ?? '').trim(), cartoes };
+        if (chamadas.length === 0) {
+            const fontes = mensagens.filter((m) => m.role === 'tool' || m.role === 'user').map((m) => m.content ?? '').join('\n');
+            return { resposta: removerLinksInventados(limparMarkdown(mensagem.content ?? ''), fontes), cartoes };
+        }
 
         mensagens.push({ role: 'assistant', content: mensagem.content ?? null, tool_calls: chamadas });
         for (const chamada of chamadas) {

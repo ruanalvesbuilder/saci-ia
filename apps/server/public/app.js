@@ -29,6 +29,16 @@ function cartaoEmpresa(d) {
     c.append(el('p', '', d.cnpj));
     if (d.atividadePrincipal) c.append(el('p', '', d.atividadePrincipal));
     if (d.endereco) c.append(el('p', '', d.endereco));
+    const regime = d.mei ? 'MEI' : d.simples ? 'Simples Nacional' : d.simples === false ? 'Fora do Simples' : null;
+    const extras = [d.porte, regime].filter(Boolean).join(' · ');
+    if (extras) c.append(el('p', '', extras));
+    if (d.socios?.length) {
+        const s = el('p', 'socios');
+        const primeiros = d.socios.slice(0, 5).map((x) => (x.qualificacao ? `${x.nome} (${x.qualificacao})` : x.nome));
+        const resto = d.socios.length - primeiros.length;
+        s.textContent = `Sócios: ${primeiros.join('; ')}${resto > 0 ? ` e mais ${resto}` : ''}`;
+        c.append(s);
+    }
     return c;
 }
 
@@ -64,7 +74,36 @@ function cartaoPix(d) {
     return c;
 }
 
-const CARTOES = { empresa: cartaoEmpresa, endereco: cartaoEndereco, pix: cartaoPix };
+// Cartão genérico: título, número em destaque, linhas rótulo/valor, nota, link e QR Code.
+function cartaoInfo(d) {
+    const c = el('div', d.qr ? 'cartao info pix' : 'cartao info');
+    if (d.qr) {
+        const img = el('img');
+        img.src = d.qr;
+        img.alt = 'QR Code';
+        c.append(img);
+    }
+    const corpo = el('div', 'corpo');
+    corpo.append(el('h3', '', d.titulo));
+    if (d.destaque) corpo.append(el('p', 'destaque', d.destaque));
+    if (d.linhas?.length) {
+        const dl = el('dl');
+        for (const [rotulo, valor] of d.linhas) dl.append(el('dt', '', rotulo), el('dd', '', valor));
+        corpo.append(dl);
+    }
+    if (d.nota) corpo.append(el('p', 'nota', d.nota));
+    if (d.link) {
+        const a = el('a', 'botao-link', d.link.texto);
+        a.href = d.link.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        corpo.append(a);
+    }
+    c.append(corpo);
+    return c;
+}
+
+const CARTOES = { empresa: cartaoEmpresa, endereco: cartaoEndereco, pix: cartaoPix, info: cartaoInfo };
 
 async function enviar(texto) {
     conversa.querySelector('.boas-vindas')?.remove();

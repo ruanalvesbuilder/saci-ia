@@ -31,12 +31,14 @@ import {
 } from '@saci-ia/ferramentas-br';
 import QRCode from 'qrcode';
 import type { Config } from './config.js';
+import { dataBr, infoBoleto, infoDecimo, infoEquilibrio, infoFeriados, infoFerias, infoLinhas, infoParcelamento, infoPreco, reais, type Info } from './cartoes.js';
 
 /** Cartão que a tela desenha junto com a resposta. */
 export type Cartao =
     | { tipo: 'empresa'; dados: Awaited<ReturnType<typeof consultarCnpj>> }
     | { tipo: 'endereco'; dados: Awaited<ReturnType<typeof consultarCep>> }
-    | { tipo: 'pix'; dados: { codigo: string; qr: string; valor: number | null; descricao: string | null } };
+    | { tipo: 'pix'; dados: { codigo: string; qr: string; valor: number | null; descricao: string | null } }
+    | { tipo: 'info'; dados: Info };
 
 export interface DefinicaoFerramenta {
     type: 'function';
@@ -233,6 +235,21 @@ export const DEFINICOES: DefinicaoFerramenta[] = [
 
 type Args = Record<string, unknown>;
 
+const com = (dados: unknown, info: Info): { resultado: string; cartao: Cartao } => ({ resultado: JSON.stringify(dados), cartao: { tipo: 'info', dados: info } });
+
+const NOMES_DOC: Record<string, string> = { cpf: 'CPF', cnpj: 'CNPJ', pis: 'PIS/PASEP', titulo_eleitor: 'Título de eleitor', renavam: 'RENAVAM', placa: 'Placa', telefone: 'Telefone' };
+
+function infoDocumento(tipo: string, valor: string, r: Record<string, unknown>): Info {
+    const linhas: [string, string][] = [];
+    if (r.formatado) linhas.push(['Formatado', String(r.formatado)]);
+    if (r.uf) linhas.push(['UF', String(r.uf)]);
+    if (r.tipo) linhas.push(['Tipo', String(r.tipo)]);
+    if (r.mercosul) linhas.push(['Mercosul', String(r.mercosul)]);
+    if (r.antiga) linhas.push(['Padrão antigo', String(r.antiga)]);
+    if (r.e164) linhas.push(['WhatsApp', String(r.e164)]);
+    return { titulo: `${NOMES_DOC[tipo] ?? tipo} ${valor}`, destaque: r.valido ? 'Válido' : 'Inválido', linhas, nota: r.motivo ? String(r.motivo) : 'Confere só os dígitos; não consulta cadastro.' };
+}
+
 function validarDocumento(tipo: string, valor: string): Record<string, unknown> {
     switch (tipo) {
         case 'cpf':
@@ -260,7 +277,15 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
     try {
         if (nome === 'consultar_cnpj') {
             const dados = await consultarCnpj(String(args.cnpj ?? ''), { fetch: f });
-            return { resultado: JSON.stringify(dados), cartao: { tipo: 'empresa', dados } };
+            // Empresa grande tem dezenas de sócios: a IA recebe só os 10 primeiros e o total (a tela mostra todos).
+            // Valores já formatados: modelos pequenos erram a leitura de números longos (120000000000 virou "12 bilhões").
+            const paraIa = {
+                ...dados,
+                capitalSocial: dados.capitalSocial === null ? null : reais(dados.capitalSocial),
+                socios: dados.socios.slice(0, 10),
+                sociosTotal: dados.socios.length,
+            };
+            return { resultado: JSON.stringify(paraIa), cartao: { tipo: 'empresa', dados } };
         }
         if (nome === 'consultar_cep') {
             const dados = await consultarCep(String(args.cep ?? ''), { fetch: f });
@@ -293,61 +318,84 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
                 if (tipo === 'placa' || tipo === 'telefone') resultado = { valido: false, motivo: (erro as Error).message };
                 else throw erro;
             }
-            return { resultado: JSON.stringify({ tipo, ...resultado }) };
+            return com({ tipo, ...resultado }, infoDocumento(tipo, valor, resultado));
         }
         if (nome === 'feriados_nacionais') {
             const ano = Number(args.ano);
-            return { resultado: JSON.stringify({ ano, feriados: feriadosNacionais(ano) }) };
+            const feriados = feriadosNacionais(ano);
+            return com({ ano, feriados }, infoFeriados(ano, feriados));
         }
         if (nome === 'dias_uteis') {
             const data = String(args.data ?? '');
             const acao = String(args.acao ?? '');
-            if (acao === 'verificar') return { resultado: JSON.stringify({ data, util: ehDiaUtil(data), feriado: feriadoNaData(data) }) };
-            if (acao === 'proximo') return { resultado: JSON.stringify({ data, proximoDiaUtil: proximoDiaUtil(data) }) };
+            if (acao === 'verificar') {
+                const util = ehDiaUtil(data);
+                const feriado = feriadoNaData(data);
+                const motivo = feriado ? feriado.nome : util ? 'dia comum' : 'fim de semana';
+                return com({ data, util, feriado }, infoLinhas(dataBr(data), [['Situação', motivo]], util ? 'Dia útil' : 'Não é dia útil'));
+            }
+            if (acao === 'proximo') {
+                const proximo = proximoDiaUtil(data);
+                return com({ data, proximoDiaUtil: proximo }, infoLinhas('Próximo dia útil', [['A partir de', dataBr(data)]], dataBr(proximo)));
+            }
             if (acao === 'somar') {
                 const dias = Number(args.dias);
-                return { resultado: JSON.stringify({ data, dias, resultado: somarDiasUteis(data, dias) }) };
+                const fim = somarDiasUteis(data, dias);
+                return com({ data, dias, resultado: fim }, infoLinhas(`${dias} dias úteis`, [['A partir de', dataBr(data)]], dataBr(fim), 'Conta fins de semana e feriados nacionais.'));
             }
             if (acao === 'contar') {
                 const ate = String(args.ate ?? '');
-                return { resultado: JSON.stringify({ de: data, ate, diasUteis: contarDiasUteis(data, ate) }) };
+                const total = contarDiasUteis(data, ate);
+                return com({ de: data, ate, diasUteis: total }, infoLinhas('Dias úteis no período', [['De', dataBr(data)], ['Até', dataBr(ate)]], `${total} dias úteis`));
             }
             return { resultado: 'Ação inválida: use verificar, proximo, somar ou contar.' };
         }
         if (nome === 'ler_boleto') {
-            return { resultado: JSON.stringify(lerBoleto(String(args.linha ?? ''))) };
+            const boleto = lerBoleto(String(args.linha ?? ''));
+            return com(boleto, infoBoleto(boleto));
         }
         if (nome === 'valor_por_extenso') {
             const valor = Number(args.valor);
-            return { resultado: JSON.stringify({ valor, extenso: valorPorExtenso(valor) }) };
+            const extenso = valorPorExtenso(valor);
+            return com({ valor, extenso }, infoLinhas('Valor por extenso', [], reais(valor), extenso));
         }
         if (nome === 'simular_parcelamento') {
-            return { resultado: JSON.stringify(simularParcelamento(Number(args.valor), Number(args.parcelas), Number(args.taxa_mensal ?? 0))) };
+            const p = simularParcelamento(Number(args.valor), Number(args.parcelas), Number(args.taxa_mensal ?? 0));
+            return com(p, infoParcelamento(p));
         }
         if (nome === 'consultar_banco') {
-            return { resultado: JSON.stringify(await consultarBanco(String(args.codigo ?? ''), { fetch: f })) };
+            const b = await consultarBanco(String(args.codigo ?? ''), { fetch: f });
+            return com(b, infoLinhas(b.nomeCompleto, [['Código', String(b.codigo).padStart(3, '0')], ['ISPB', b.ispb]]));
         }
         if (nome === 'calcular_preco') {
             if (args.acao === 'equilibrio') {
-                return { resultado: JSON.stringify(pontoDeEquilibrio(Number(args.custos_fixos), Number(args.preco_unitario), Number(args.custo_variavel ?? 0))) };
+                const p = pontoDeEquilibrio(Number(args.custos_fixos), Number(args.preco_unitario), Number(args.custo_variavel ?? 0));
+                return com(p, infoEquilibrio(p));
             }
-            return { resultado: JSON.stringify(precoDeVenda(Number(args.custo), Number(args.margem), Number(args.imposto ?? 0))) };
+            const p = precoDeVenda(Number(args.custo), Number(args.margem), Number(args.imposto ?? 0));
+            return com(p, infoPreco(p));
         }
         if (nome === 'calcular_trabalhista') {
             const salario = Number(args.salario);
             if (args.tipo === 'ferias') {
-                return { resultado: JSON.stringify(ferias(salario, args.dias === undefined ? 30 : Number(args.dias), Number(args.dias_vendidos ?? 0))) };
+                const fe = ferias(salario, args.dias === undefined ? 30 : Number(args.dias), Number(args.dias_vendidos ?? 0));
+                return com(fe, infoFerias(fe));
             }
-            return { resultado: JSON.stringify(decimoTerceiro(salario, args.meses === undefined ? 12 : Number(args.meses))) };
+            const d = decimoTerceiro(salario, args.meses === undefined ? 12 : Number(args.meses));
+            return com(d, infoDecimo(d));
         }
         if (nome === 'link_whatsapp') {
-            return { resultado: JSON.stringify({ link: linkWhatsApp(texto(args.telefone), texto(args.mensagem)) }) };
+            const link = linkWhatsApp(texto(args.telefone), texto(args.mensagem));
+            const qr = await QRCode.toDataURL(link, { margin: 1, width: 240 });
+            return com({ link }, { titulo: 'Link de WhatsApp', linhas: [], link: { texto: 'Abrir conversa', url: link }, qr, nota: link });
         }
         if (nome === 'indicadores') {
             if (args.tipo === 'cotacao') {
-                return { resultado: JSON.stringify(await cotacaoMoeda(String(args.moeda ?? 'USD'), texto(args.data), { fetch: f })) };
+                const c = await cotacaoMoeda(String(args.moeda ?? 'USD'), texto(args.data), { fetch: f });
+                return com(c, infoLinhas(`${c.moeda} em reais (PTAX)`, [['Compra', reais(c.compra)], ['Data', dataBr(c.data)]], reais(c.venda), 'Cotação de venda do Banco Central.'));
             }
-            return { resultado: JSON.stringify(await consultarTaxa(String(args.tipo ?? ''), { fetch: f })) };
+            const t = await consultarTaxa(String(args.tipo ?? ''), { fetch: f });
+            return com(t, infoLinhas(t.nome, [], `${t.valor.toLocaleString('pt-BR')}% ao ano`, 'Fonte: Banco Central, via BrasilAPI.'));
         }
         return { resultado: `Ferramenta desconhecida: ${nome}` };
     } catch (erro) {
