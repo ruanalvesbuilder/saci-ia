@@ -11,6 +11,12 @@ import {
     validarCpf,
     validarPis,
     validarRenavam,
+    contarDiasUteis,
+    ehDiaUtil,
+    feriadoNaData,
+    feriadosNacionais,
+    proximoDiaUtil,
+    somarDiasUteis,
 } from '@saci-ia/ferramentas-br';
 import QRCode from 'qrcode';
 import type { Config } from './config.js';
@@ -74,6 +80,32 @@ export const DEFINICOES: DefinicaoFerramenta[] = [
                     valor: { type: 'string', description: 'O número ou texto do documento, com ou sem máscara' },
                 },
                 required: ['tipo', 'valor'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'feriados_nacionais',
+            description: 'Lista os feriados nacionais e pontos facultativos de um ano no Brasil.',
+            parameters: { type: 'object', properties: { ano: { type: 'number', description: 'Ano com 4 dígitos' } }, required: ['ano'] },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'dias_uteis',
+            description:
+                'Calcula dias úteis no Brasil (segunda a sexta, fora de feriado nacional). Ações: "verificar" se a data é útil, "proximo" dia útil, "somar" N dias úteis a uma data, "contar" dias úteis entre duas datas. Datas no formato AAAA-MM-DD.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    acao: { type: 'string', enum: ['verificar', 'proximo', 'somar', 'contar'] },
+                    data: { type: 'string', description: 'Data base AAAA-MM-DD' },
+                    dias: { type: 'number', description: 'Quantidade de dias úteis (ação somar; negativo subtrai)' },
+                    ate: { type: 'string', description: 'Data final AAAA-MM-DD (ação contar)' },
+                },
+                required: ['acao', 'data'],
             },
         },
     },
@@ -142,6 +174,25 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
                 else throw erro;
             }
             return { resultado: JSON.stringify({ tipo, ...resultado }) };
+        }
+        if (nome === 'feriados_nacionais') {
+            const ano = Number(args.ano);
+            return { resultado: JSON.stringify({ ano, feriados: feriadosNacionais(ano) }) };
+        }
+        if (nome === 'dias_uteis') {
+            const data = String(args.data ?? '');
+            const acao = String(args.acao ?? '');
+            if (acao === 'verificar') return { resultado: JSON.stringify({ data, util: ehDiaUtil(data), feriado: feriadoNaData(data) }) };
+            if (acao === 'proximo') return { resultado: JSON.stringify({ data, proximoDiaUtil: proximoDiaUtil(data) }) };
+            if (acao === 'somar') {
+                const dias = Number(args.dias);
+                return { resultado: JSON.stringify({ data, dias, resultado: somarDiasUteis(data, dias) }) };
+            }
+            if (acao === 'contar') {
+                const ate = String(args.ate ?? '');
+                return { resultado: JSON.stringify({ de: data, ate, diasUteis: contarDiasUteis(data, ate) }) };
+            }
+            return { resultado: 'Ação inválida: use verificar, proximo, somar ou contar.' };
         }
         return { resultado: `Ferramenta desconhecida: ${nome}` };
     } catch (erro) {
