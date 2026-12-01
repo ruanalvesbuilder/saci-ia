@@ -146,9 +146,30 @@ Assistentes como o OpenClaw têm uma identidade viva, animada; o Saci também pr
 
 | Item | Critério de pronto |
 |---|---|
-| **Silhueta do Saci pulando** no lugar do "pensando" (redemoinho) | Animação curta em SVG/CSS (sem biblioteca), num pé só, em loop; respeita `prefers-reduced-motion` (vira um ícone parado); leve (< 10 KB); funciona no claro e no escuro |
-| Estados com personalidade | "Pensando…", "Consultando a Receita…", "Fazendo a conta…" conforme a ferramenta chamada |
+| **Silhueta do Saci pulando** no lugar do "pensando" | ✅ provisória (01/12): desenho simples em SVG pulando num pé só; **a arte final vem do Ruan** e substitui o desenho em `SACI_PULANDO` (app.js). Parado com `prefers-reduced-motion` |
+| Frases de espera no jeito do Saci | ✅ "Calma aí, tô desenrolando…", "Segura que já vai…", "Nós tropica, mas não cai…" se revezando enquanto a IA pensa |
+| Estados por ferramenta | "Consultando a Receita…", "Fazendo a conta…" conforme a ferramenta chamada (precisa de streaming do servidor) |
 | Pequenas reações | Saci dá um giro quando o Pix fica pronto; some com um redemoinho ao apagar conversa |
+
+## Ler imagem, PDF e arquivos (pedido em 01/12/2026)
+A pessoa manda uma foto ou um arquivo e o Saci entende: nota fiscal, boleto, orçamento do fornecedor, contrato, print de conversa, extrato.
+
+| Item | Como | Critério de pronto |
+|---|---|---|
+| Botão de anexar (clipe) e arrastar arquivo para o chat | Tela | Aceita JPG, PNG, WebP e PDF até ~10 MB; mostra miniatura antes de enviar |
+| Ler PDF com texto | Extrair o texto no servidor (biblioteca MIT, ex.: pdf.js) | Resume e responde sobre o conteúdo; funciona sem internet |
+| Ler imagem e PDF escaneado | Modelo com visão: local (ex.: Qwen2.5-VL ou LLaVA no Ollama) ou Claude/OpenAI | "o que diz essa nota?" devolve emitente, valor e vencimento |
+| Boleto e nota fiscal por foto | Ler o código de barras / chave de acesso da imagem e passar pelas ferramentas que já existem | Valor e vencimento conferidos pelos dígitos, não chutados |
+| Privacidade | Arquivo só na memória do servidor durante a resposta | Nada gravado em disco; aviso quando o modelo é externo |
+
+## E-mail e outras conexões
+| Item | Como | Critério de pronto |
+|---|---|---|
+| Mandar orçamento e recibo por e-mail | Nodemailer (MIT), SMTP configurado em Configurações → Canais | "manda esse orçamento pro cliente@x.com" com confirmação antes de enviar |
+| Ler a caixa de entrada | IMAP (biblioteca MIT) | "tem e-mail de fornecedor hoje?" resume os novos; nunca apaga nem responde sem confirmar |
+| Agenda | Arquivo .ics / CalDAV | Lembretes de vencimento viram eventos |
+
+**Regra de ouro das conexões:** o Saci sempre pede confirmação antes de mandar qualquer coisa em nome da pessoa (e-mail, WhatsApp, Pix) e mostra o que vai sair.
 
 ## Configurações v2 (inspirada no OpenClaw)
 A tela atual funciona (IA, chave, Pix), mas vai crescer: virar um painel com seções na lateral, no estilo dos painéis de controle do OpenClaw.
