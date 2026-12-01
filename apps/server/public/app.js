@@ -12,6 +12,17 @@ function el(tag, classe, texto) {
     return e;
 }
 
+// Resposta do Saci: avatar à esquerda e um bloco com cartões e texto.
+function linhaSaci() {
+    const linha = el('div', 'linha');
+    const avatar = el('div', 'avatar', 'S');
+    avatar.setAttribute('aria-hidden', 'true');
+    const bloco = el('div', 'bloco');
+    linha.append(avatar, bloco);
+    conversa.append(linha);
+    return { linha, bloco };
+}
+
 function rolar() {
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
 }
@@ -58,9 +69,8 @@ function cartaoPix(d) {
     const info = el('div');
     info.append(el('h3', '', d.valor ? moeda(d.valor) : 'Valor livre'));
     if (d.descricao) info.append(el('p', '', d.descricao));
-    const copiar = el('button', '', 'Copiar Pix');
+    const copiar = el('button', 'copiar', 'Copiar Pix');
     copiar.type = 'button';
-    copiar.style.marginTop = '10px';
     copiar.addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(d.codigo);
@@ -109,8 +119,12 @@ async function enviar(texto) {
     conversa.querySelector('.boas-vindas')?.remove();
     conversa.append(el('div', 'msg user', texto));
     historico.push({ role: 'user', content: texto });
-    const aguarde = el('div', 'digitando', 'O Saci está pensando…');
-    conversa.append(aguarde);
+    const { linha: aguarde, bloco: blocoAguarde } = linhaSaci();
+    const pensando = el('div', 'pensando');
+    const redemoinho = el('span', 'redemoinho');
+    redemoinho.append(el('i'), el('i'), el('i'));
+    pensando.append(redemoinho, el('span', '', 'O Saci está pensando…'));
+    blocoAguarde.append(pensando);
     rolar();
     botao.disabled = true;
     try {
@@ -122,18 +136,19 @@ async function enviar(texto) {
         const dados = await r.json();
         aguarde.remove();
         if (!r.ok) throw new Error(dados.erro || 'Algo deu errado.');
+        const { bloco } = linhaSaci();
         for (const cartao of dados.cartoes || []) {
             const desenhar = CARTOES[cartao.tipo];
-            if (desenhar) conversa.append(desenhar(cartao.dados));
+            if (desenhar) bloco.append(desenhar(cartao.dados));
         }
         if (dados.resposta) {
-            conversa.append(el('div', 'msg', dados.resposta));
+            bloco.append(el('div', 'msg', dados.resposta));
             historico.push({ role: 'assistant', content: dados.resposta });
         }
     } catch (erro) {
         aguarde.remove();
         historico.pop();
-        conversa.append(el('div', 'msg erro', erro.message));
+        linhaSaci().bloco.append(el('div', 'msg erro', erro.message));
     } finally {
         botao.disabled = false;
         rolar();
@@ -145,7 +160,21 @@ form.addEventListener('submit', (e) => {
     const texto = campo.value.trim();
     if (!texto) return;
     campo.value = '';
+    ajustarAltura();
     enviar(texto);
+});
+
+// Campo cresce com o texto; Enter envia, Shift+Enter quebra linha.
+function ajustarAltura() {
+    campo.style.height = 'auto';
+    campo.style.height = `${Math.min(campo.scrollHeight, 200)}px`;
+}
+campo.addEventListener('input', ajustarAltura);
+campo.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        if (!botao.disabled) form.requestSubmit();
+    }
 });
 
 conversa.addEventListener('click', (e) => {
