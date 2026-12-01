@@ -17,6 +17,10 @@ import {
     feriadosNacionais,
     proximoDiaUtil,
     somarDiasUteis,
+    consultarBanco,
+    lerBoleto,
+    simularParcelamento,
+    valorPorExtenso,
 } from '@saci-ia/ferramentas-br';
 import QRCode from 'qrcode';
 import type { Config } from './config.js';
@@ -109,6 +113,46 @@ export const DEFINICOES: DefinicaoFerramenta[] = [
             },
         },
     },
+    {
+        type: 'function',
+        function: {
+            name: 'ler_boleto',
+            description: 'Lê um boleto bancário pela linha digitável ou código de barras, confere os dígitos e informa banco, valor e vencimento. Não paga o boleto.',
+            parameters: { type: 'object', properties: { linha: { type: 'string', description: 'Linha digitável (47 dígitos) ou código de barras (44)' } }, required: ['linha'] },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'valor_por_extenso',
+            description: 'Escreve um valor em reais por extenso, para recibo, contrato ou cheque.',
+            parameters: { type: 'object', properties: { valor: { type: 'number', description: 'Valor em reais, ex.: 1234.56' } }, required: ['valor'] },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'simular_parcelamento',
+            description: 'Simula parcelas iguais pela tabela Price: valor da parcela, total pago e juros.',
+            parameters: {
+                type: 'object',
+                properties: {
+                    valor: { type: 'number', description: 'Valor financiado em reais' },
+                    parcelas: { type: 'number', description: 'Número de parcelas' },
+                    taxa_mensal: { type: 'number', description: 'Juros em % ao mês (0 para sem juros)' },
+                },
+                required: ['valor', 'parcelas', 'taxa_mensal'],
+            },
+        },
+    },
+    {
+        type: 'function',
+        function: {
+            name: 'consultar_banco',
+            description: 'Consulta um banco brasileiro pelo código de compensação (ex.: 001, 237, 260): nome e ISPB.',
+            parameters: { type: 'object', properties: { codigo: { type: 'string', description: 'Código do banco com até 3 dígitos' } }, required: ['codigo'] },
+        },
+    },
 ];
 
 type Args = Record<string, unknown>;
@@ -193,6 +237,19 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
                 return { resultado: JSON.stringify({ de: data, ate, diasUteis: contarDiasUteis(data, ate) }) };
             }
             return { resultado: 'Ação inválida: use verificar, proximo, somar ou contar.' };
+        }
+        if (nome === 'ler_boleto') {
+            return { resultado: JSON.stringify(lerBoleto(String(args.linha ?? ''))) };
+        }
+        if (nome === 'valor_por_extenso') {
+            const valor = Number(args.valor);
+            return { resultado: JSON.stringify({ valor, extenso: valorPorExtenso(valor) }) };
+        }
+        if (nome === 'simular_parcelamento') {
+            return { resultado: JSON.stringify(simularParcelamento(Number(args.valor), Number(args.parcelas), Number(args.taxa_mensal ?? 0))) };
+        }
+        if (nome === 'consultar_banco') {
+            return { resultado: JSON.stringify(await consultarBanco(String(args.codigo ?? ''), { fetch: f })) };
         }
         return { resultado: `Ferramenta desconhecida: ${nome}` };
     } catch (erro) {
