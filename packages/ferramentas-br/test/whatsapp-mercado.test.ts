@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { linkWhatsApp } from '../src/whatsapp.js';
-import { consultarTaxa, cotacaoMoeda } from '../src/mercado.js';
+import { codigoMoeda, consultarTaxa, cotacaoMoeda } from '../src/mercado.js';
 
 const fetchQueGuarda = (status: number, corpo: unknown) => {
     const urls: string[] = [];
@@ -36,7 +36,10 @@ test('cotação usa o fechamento PTAX', async () => {
 
 test('cotação em dia sem pregão e moeda inválida', async () => {
     await assert.rejects(cotacaoMoeda('USD', '2026-11-28', { fetch: fetchQueGuarda(404, {}).f }), /Sem cotação/);
-    await assert.rejects(cotacaoMoeda('dolar'), /3 letras/);
+    await assert.rejects(cotacaoMoeda('xx'), /3 letras/);
+    assert.equal(codigoMoeda('dólar'), 'USD');
+    assert.equal(codigoMoeda('Euro'), 'EUR');
+    assert.equal(codigoMoeda('ars'), 'ARS');
 });
 
 test('cotação sem data volta para o último dia útil com PTAX', async () => {
