@@ -95,6 +95,9 @@ export function pareceChamadaEmTexto(texto: string): boolean {
 export function limparMarkdown(texto: string): string {
     return texto
         .replace(/```[a-z]*\n?/gi, '') // blocos de código
+        .replace(/<a\s[^>]*href=["']([^"']+)["'][^>]*>.*?<\/a>/gis, '$1') // <a href="url">texto</a> → url
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/?(?:a|b|i|u|p|em|strong|ul|ol|li|div|span)(?:\s[^>]*)?\/?>/gi, '')
         .replace(/!\[[^\]]*\]\(([^)\s]+)\)/g, '$1') // ![texto](url) → url
         .replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (_, rotulo: string, url: string) => (!rotulo.trim() || rotulo === url ? url : `${rotulo}: ${url}`))
         .replace(/\*\*(.+?)\*\*/g, '$1')

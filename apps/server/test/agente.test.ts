@@ -121,6 +121,8 @@ test('detecta chamada escrita como texto, mas não resposta normal', async () =>
 test('link com rótulo vazio vira só o endereço', async () => {
     const { limparMarkdown } = await import('../src/agente.js');
     assert.equal(limparMarkdown('Link: [](https://wa.me/55)'), 'Link: https://wa.me/55');
+    assert.equal(limparMarkdown('Link: <a href="https://wa.me/55">Link do WhatsApp</a>'), 'Link: https://wa.me/55');
+    assert.equal(limparMarkdown('Vende <b>mais</b><br>se 2 < 3'), 'Vende mais\nse 2 < 3');
 });
 
 test('se insiste em dizer que gerou sem gerar, o Saci admite em vez de mentir', async () => {
