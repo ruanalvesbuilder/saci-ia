@@ -8,7 +8,7 @@ O Saci IA é um assistente de inteligência artificial feito para quem tem negó
 
 > 🚧 **Versão de teste.** Achou um problema? Abra uma [issue](https://github.com/ruanalvesbuilder/saci-ia/issues). Os próximos passos estão no [roadmap](docs/ROADMAP.md).
 
-![Tela inicial do Saci IA](docs/prints/01-inicio.png)
+![Tela inicial do Saci IA](docs/prints/01-inicio.jpg)
 
 ## Feito para quem não tem dinheiro sobrando
 
@@ -28,8 +28,8 @@ Prints reais, com a IA local (Ollama `qwen2.5:7b`, em CPU):
 
 | | |
 |---|---|
-| ![Pix com QR Code mostrando quem recebe](docs/prints/02-pix.png) | ![O Saci dando dica de venda e montando o link do WhatsApp](docs/prints/03-socio.png) |
-| ![Configurações: escolher a IA e o Pix da empresa](docs/prints/04-configuracoes.png) | ![No celular, tema escuro](docs/prints/05-celular.png) |
+| ![Pix com QR Code mostrando quem recebe](docs/prints/02-pix.jpg) | ![O Saci dando dica de venda e pensando na próxima resposta](docs/prints/03-socio.jpg) |
+| ![Configurações: escolher a IA e o Pix da empresa](docs/prints/04-configuracoes.jpg) | ![No celular, tema escuro](docs/prints/05-celular.jpg) |
 
 > **Sendo sincero:** o modelo local pequeno às vezes escorrega no estilo ou esquece de usar uma ferramenta. O Saci confere: se a IA disser que fez algo sem ter feito, ele admite em vez de mentir. Com o Claude o jeito de falar sai bem melhor. Como foi testado: [docs/HOMOLOGACAO.md](docs/HOMOLOGACAO.md).
 
