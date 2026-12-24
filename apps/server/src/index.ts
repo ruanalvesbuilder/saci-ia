@@ -12,7 +12,8 @@ const DADOS = resolve(process.env.SACI_DADOS || 'dados');
 const ARQUIVO_AJUSTES = join(DADOS, 'ajustes.json');
 let config = configComAjustes(process.env, lerAjustes(ARQUIVO_AJUSTES));
 const ADMIN = senhaAdmin(DADOS, process.env);
-if (ADMIN.gerada) console.log(`Senha de administração (para a tela de Configurações): ${ADMIN.senha} — troque definindo SACI_ADMIN_SENHA no .env.`);
+// Repete a cada início: o log some quando o contêiner é recriado, e sem a senha ninguém entra nas Configurações.
+if (!process.env.SACI_ADMIN_SENHA) console.log(`Senha de administração (para a tela de Configurações): ${ADMIN.senha} — troque definindo SACI_ADMIN_SENHA no .env.`);
 const PUBLICO = fileURLToPath(new URL('../public/', import.meta.url));
 const ARQUIVOS: Record<string, [string, string]> = {
     '/': ['index.html', 'text/html; charset=utf-8'],
@@ -95,9 +96,15 @@ const servidor = createServer(async (req, res) => {
             } catch (erro) {
                 return enviar(res, 400, { erro: (erro as Error).message });
             }
+            // Pessoa fechou ou recarregou a página: cancela na IA, senão ela segue ocupando a máquina por minutos.
+            const saiu = new AbortController();
+            res.on('close', () => {
+                if (!res.writableFinished) saiu.abort();
+            });
             try {
-                return enviar(res, 200, await responder(historico, config));
+                return enviar(res, 200, await responder(historico, config, { sinal: saiu.signal }));
             } catch (erro) {
+                if (saiu.signal.aborted) return;
                 console.error(erro);
                 return enviar(res, 502, { erro: 'Não consegui falar com a IA. Confira se o provedor está rodando.' });
             }
