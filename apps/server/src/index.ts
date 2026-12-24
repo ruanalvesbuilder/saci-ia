@@ -29,6 +29,7 @@ const ARQUIVOS: Record<string, [string, string]> = {
     '/logo/favicon-32.png': ['logo/favicon-32.png', 'image/png'],
     '/logo/carregando-claro.svg': ['logo/carregando-claro.svg', 'image/svg+xml'],
     '/logo/carregando-escuro.svg': ['logo/carregando-escuro.svg', 'image/svg+xml'],
+    '/logo/saci-balcao.webp': ['logo/saci-balcao.webp', 'image/webp'],
 };
 const SEGURANCA = {
     'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'",

@@ -130,18 +130,36 @@ function moeda(v) {
 }
 
 // ---------- Cartões ----------
+// Todo cartão é um cupom: cabeçalho em letra de maquininha e linhas "rótulo ..... valor".
+function cupomTopo(texto, carimbo) {
+    const topo = el('p', 'cupom-topo', texto);
+    if (carimbo) topo.append(carimbo);
+    return topo;
+}
+
+function linhas(classe, pares) {
+    const dl = el('dl', classe);
+    for (const [rotulo, valor] of pares) if (valor) dl.append(el('dt', '', rotulo), el('dd', '', valor));
+    return dl;
+}
+
 function cartaoEmpresa(d) {
     const c = el('div', 'cartao');
-    const h = el('h3', '', d.nomeFantasia || d.razaoSocial);
-    h.append(el('span', 'tag', d.situacao));
-    c.append(h);
+    // A Receita manda a situação em maiúsculas ("ATIVA"); o carimbo mostra "Ativa".
+    const situacao = d.situacao ? d.situacao.charAt(0).toUpperCase() + d.situacao.slice(1).toLowerCase() : '';
+    c.append(cupomTopo('Empresa', situacao ? el('span', /^ativa$/i.test(situacao) ? 'tag' : 'tag alerta', situacao) : null));
+    c.append(el('h3', '', d.nomeFantasia || d.razaoSocial));
     if (d.nomeFantasia) c.append(el('p', '', d.razaoSocial));
-    c.append(el('p', '', d.cnpj));
-    if (d.atividadePrincipal) c.append(el('p', '', d.atividadePrincipal));
-    if (d.endereco) c.append(el('p', '', d.endereco));
     const regime = d.mei ? 'MEI' : d.simples ? 'Simples Nacional' : d.simples === false ? 'Fora do Simples' : null;
-    const extras = [d.porte, regime].filter(Boolean).join(' · ');
-    if (extras) c.append(el('p', '', extras));
+    c.append(
+        linhas('', [
+            ['CNPJ', d.cnpj],
+            ['Atividade', d.atividadePrincipal],
+            ['Endereço', d.endereco],
+            ['Porte', d.porte],
+            ['Regime', regime],
+        ]),
+    );
     if (d.socios?.length) {
         const s = el('p', 'socios');
         const primeiros = d.socios.slice(0, 5).map((x) => (x.qualificacao ? `${x.nome} (${x.qualificacao})` : x.nome));
@@ -154,14 +172,22 @@ function cartaoEmpresa(d) {
 
 function cartaoEndereco(d) {
     const c = el('div', 'cartao');
+    c.append(cupomTopo('Endereço'));
     c.append(el('h3', '', `${d.cidade}/${d.uf}`));
-    c.append(el('p', '', [d.logradouro, d.bairro].filter(Boolean).join(', ') || 'CEP geral da cidade'));
-    c.append(el('p', '', `CEP ${d.cep}`));
+    c.append(
+        linhas('', [
+            ['Rua', d.logradouro],
+            ['Bairro', d.bairro],
+            ['CEP', d.cep],
+        ]),
+    );
+    if (!d.logradouro && !d.bairro) c.append(el('p', 'nota', 'CEP geral da cidade.'));
     return c;
 }
 
 function cartaoPix(d) {
     const c = el('div', 'cartao pix');
+    c.append(cupomTopo('Pix copia e cola'));
     const img = el('img');
     img.src = d.qr;
     img.alt = 'QR Code do Pix';
@@ -170,10 +196,12 @@ function cartaoPix(d) {
     if (d.descricao) info.append(el('p', '', d.descricao));
     // Para quem vai o dinheiro: sempre à vista, para a pessoa conferir antes de mandar.
     if (d.recebedor) {
-        const quem = el('dl', 'recebedor');
-        quem.append(el('dt', '', 'Recebe'), el('dd', '', `${d.recebedor.nome} · ${d.recebedor.cidade}`));
-        quem.append(el('dt', '', 'Chave'), el('dd', '', d.recebedor.chave));
-        info.append(quem);
+        info.append(
+            linhas('recebedor', [
+                ['Recebe', `${d.recebedor.nome} · ${d.recebedor.cidade}`],
+                ['Chave', d.recebedor.chave],
+            ]),
+        );
         info.append(el('p', 'nota', d.recebedor.origem === 'informada na conversa' ? 'Chave que você informou na conversa.' : 'Conta Pix cadastrada em Configurações.'));
     }
     const copiar = el('button', 'copiar', 'Copiar Pix');
@@ -417,6 +445,8 @@ function ajustarAltura() {
     campo.style.height = 'auto';
     campo.style.height = `${Math.min(campo.scrollHeight, 200)}px`;
 }
+// No celular a dica inteira não cabe numa linha do campo.
+if (window.matchMedia('(max-width: 640px)').matches) campo.placeholder = 'Pergunte ao Saci…';
 campo.addEventListener('input', ajustarAltura);
 campo.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
