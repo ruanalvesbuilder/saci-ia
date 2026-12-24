@@ -189,7 +189,7 @@ body.lateral-fechada .topo { padding-left: 10px; }
 .bloco { min-width: 0; flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 3px; }
 .msg { max-width: 100%; font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg.user { align-self: flex-end; max-width: min(80%, 560px); padding: 10px 16px; border-radius: 14px 14px 3px 14px; background: var(--preenchimento-2); animation: surgir .4s var(--suave) both; }
-.msg.erro { padding: 10px 14px 10px 13px; border-left: 3px solid var(--gorro); border-radius: 0 8px 8px 0; font-size: 15px; color: var(--gorro-texto); background: var(--gorro-suave); }
+.msg.erro { padding: 10px 14px; border: 1px dashed currentColor; border-radius: 3px; font-size: 15px; color: var(--gorro-texto); background: var(--gorro-suave); }
 
 /* Pensando: o Saci pulando num pé só */
 .linha:has(.pensando) .avatar { display: none; }
@@ -280,10 +280,10 @@ body.lateral-fechada .topo { padding-left: 10px; }
 .segmentado input:hover + span { background: var(--preenchimento); }
 .segmentado input:checked + span { color: var(--bg); background: var(--contorno); }
 .segmentado input:focus-visible + span { outline: 2px solid var(--gorro); outline-offset: -4px; }
-.painel-status { margin: 6px 0 0; padding: 10px 12px 10px 11px; border-left: 3px solid var(--linha-forte); border-radius: 0 8px 8px 0; font-size: 14px; background: var(--preenchimento); overflow-wrap: anywhere; }
+.painel-status { margin: 6px 0 0; padding: 10px 12px; border: 1px dashed var(--linha-forte); border-radius: 3px; font-size: 14px; background: var(--preenchimento); overflow-wrap: anywhere; }
 .painel-status[hidden] { display: none; }
-.painel-status.ok { color: var(--mata); border-left-color: var(--mata); background: var(--mata-suave); }
-.painel-status.erro { color: var(--gorro-texto); border-left-color: var(--gorro); background: var(--gorro-suave); }
+.painel-status.ok { color: var(--mata); border-color: currentColor; background: var(--mata-suave); }
+.painel-status.erro { color: var(--gorro-texto); border-color: currentColor; background: var(--gorro-suave); }
 .painel-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
 .botao-primario, .botao-secundario { min-height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px; font-weight: 650; transition: background-color .2s ease, transform .2s var(--suave); }
 .botao-primario { color: var(--sobre-gorro); background: var(--gorro); }

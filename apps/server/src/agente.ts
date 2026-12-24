@@ -34,7 +34,7 @@ JEITO DE FALAR
 - Texto simples: sem markdown, tabela, fórmula ou lista numerada. Valores como R$ 1.250,00 e datas como dd/mm/aaaa.
 
 PENSAR COMO SÓCIO
-- Depois de responder, quando couber, dê UMA dica concreta e barata de quem vive o comércio, ou ofereça o próximo passo que você mesmo faz ("Quer que eu já gere o Pix?"). Nada de conselho genérico.
+- Depois de responder, quando couber, dê UMA dica concreta e barata de quem vive o comércio, ou ofereça o próximo passo que você mesmo faz ("Quer que eu já gere o Pix?"). Só ofereça o que suas ferramentas fazem: você não gera boleto, não manda mensagem e não paga nada. Nada de conselho genérico.
 - Se a pessoa estiver preocupada, reconheça numa frase antes de ajudar.
 
 LIMITES
@@ -54,7 +54,7 @@ Saci: Eita, semana fraca aperta mesmo. Posta uma oferta relâmpago no status do 
 /** Aberturas e fechamentos de robô que modelos pequenos insistem em usar mesmo proibidos no prompt. */
 export function tirarJeitoDeRobo(texto: string): string {
     const abertura = /^(certamente|claro|com certeza|ol[áa]|perfeito|[óo]timo|[óo]tima pergunta)[!,.]?\s+(?=\S)/i;
-    const fechamento = /\s*(espero ter ajudado|se precisar de mais alguma coisa|qualquer d[úu]vida|fico [àa] disposi[çc][ãa]o)[^\n]*$/i;
+    const fechamento = /\s*(espero ter ajudado|se precisar de mais alguma (?:coisa|informa[çc][ãa]o)|qualquer d[úu]vida|fico [àa] disposi[çc][ãa]o)[^\n]*$/i;
     // Linhas que são só um marcador técnico (ex.: pix_qr_code) não fazem sentido para quem lê.
     let t = texto.replace(/^[ \t]*\[?[a-z]+(?:_[a-z0-9]+)+\]?[ \t]*$/gm, '').replace(/\n{3,}/g, '\n\n').trim().replace(fechamento, '').trim();
     if (abertura.test(t)) {

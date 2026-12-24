@@ -62,6 +62,7 @@ test('personalidade v2: fala como sócio, sem frases de robô', async () => {
     assert.equal(tirarJeitoDeRobo('Certamente, vou gerar.'), 'Vou gerar.');
     assert.equal(tirarJeitoDeRobo('Ótimo! O Pix tá pronto.'), 'O Pix tá pronto.');
     assert.equal(tirarJeitoDeRobo('Pronto, Pix gerado.\nEspero ter ajudado! 😊'), 'Pronto, Pix gerado.');
+    assert.equal(tirarJeitoDeRobo('A empresa tá ativa.\n\nSe precisar de mais alguma informação, fala logo!'), 'A empresa tá ativa.');
     assert.equal(tirarJeitoDeRobo('Claramente dá lucro.'), 'Claramente dá lucro.');
     assert.equal(tirarJeitoDeRobo('Opa! Bora lá.'), 'Opa! Bora lá.');
 });
