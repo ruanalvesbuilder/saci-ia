@@ -162,8 +162,12 @@ export async function responder(
             } catch {
                 /* argumentos inválidos: a ferramenta responde com erro de validação */
             }
-            const textoDoUsuario = historico.filter((m) => m.role === 'user').map((m) => m.content).join('\n');
-            const { resultado, cartao } = await executar(chamada.function.name, args, config, opcoes.fetchFerramentas, textoDoUsuario);
+            const conversa = {
+                usuario: historico.filter((m) => m.role === 'user').map((m) => m.content).join('\n'),
+                recente: historico.slice(-2).map((m) => m.content).join('\n'),
+                tudo: mensagens.filter((m) => m.role !== 'system').map((m) => m.content ?? '').join('\n'),
+            };
+            const { resultado, cartao } = await executar(chamada.function.name, args, config, opcoes.fetchFerramentas, conversa);
             if (cartao) cartoes.push(cartao);
             mensagens.push({ role: 'tool', tool_call_id: chamada.id, content: resultado });
         }
