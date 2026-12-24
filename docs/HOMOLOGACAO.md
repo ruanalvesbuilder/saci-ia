@@ -9,6 +9,20 @@ npm run build
 npm run homologar        # chama a BrasilAPI de verdade
 ```
 
+## Rodada de 24/12/2026
+
+BrasilAPI: 8 de 8. IA local (Ollama `qwen2.5:7b`, só CPU, em um PC dividido com outros projetos): 8 perguntas respondidas, e as 7 que usam ferramenta deram o resultado certo. A primeira levou 80 s, com a IA fria; as outras, de 14 a 39 s.
+
+**Problemas encontrados e corrigidos:**
+
+1. **Pedido abandonado seguia na IA** por até 5 minutos e segurava os próximos. Agora o servidor cancela quando a pessoa sai.
+2. **Contexto apertado:** instruções e ferramentas ocupavam 3.451 dos 4.096 tokens. O prompt foi enxugado (2.697 no total) e o limite no Docker subiu para 8.192.
+3. **Pix que ninguém pediu:** um pedido de link de WhatsApp virou Pix de R$ 150,50, valor copiado do exemplo da ferramenta. O servidor agora só gera Pix quando a conversa é sobre cobrança e o valor apareceu nela.
+4. **Senha das Configurações sumia do log** quando o contêiner era recriado. Agora aparece em todo início.
+5. **HTML cru na resposta** (`<a href=…>`): o servidor limpa antes de mostrar.
+
+**Ainda acontece:** o modelo pequeno às vezes enrola em pergunta aberta ("vale a pena virar MEI?") e repete no texto o que já está no cupom.
+
 ## Rodada de 01/12/2026
 
 ### Dados reais (BrasilAPI) — 8 de 8 ok
