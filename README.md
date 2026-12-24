@@ -6,14 +6,14 @@ O Saci IA é um assistente de inteligência artificial feito para quem tem negó
 
 > Projeto de [Ruan Alves](https://instagram.com/ruanalves.br) · *Muita gente ensina. Eu construo.*
 
-> 🚧 **Em teste, lançamento em janeiro de 2027.** Acompanhe o [roadmap](docs/ROADMAP.md).
+> 🚧 **Versão de teste.** Achou um problema? Abra uma [issue](https://github.com/ruanalvesbuilder/saci-ia/issues). Os próximos passos estão no [roadmap](docs/ROADMAP.md).
 
 ![Tela inicial do Saci IA](docs/prints/01-inicio.png)
 
 ## Feito para quem não tem dinheiro sobrando
 
 - **Custo zero:** com a IA local (Ollama), você não paga nada, nunca. Não precisa de cartão, conta ou assinatura.
-- **Só precisa de um computador:** 8 GB de RAM rodam (16 GB fica folgado). Sem placa de vídeo ele funciona, só fica mais devagar. Na instalação precisa de internet uma vez, para baixar uns 5 GB.
+- **Só precisa de um computador:** recomendamos 16 GB de RAM (com 8 GB ainda não testamos; só a IA ocupa mais de 5 GB). Sem placa de vídeo ele funciona, só que mais devagar: a primeira resposta depois de ligar pode passar de um minuto. Na instalação precisa de internet uma vez, para baixar cerca de 9 GB.
 - **Funciona sem internet** depois de instalado. Só as consultas de fora precisam dela:
 
 | Funciona sem internet | Precisa de internet |
@@ -78,7 +78,7 @@ docker compose exec ollama ollama pull qwen2.5:7b   # só na primeira vez, com O
 
 Abra **http://localhost:3000** e converse.
 
-**Usar Claude ou OpenAI em vez do modelo local:** abra **Configurações** (barra lateral), digite a senha de administração e escolha o provedor, o modelo e a chave. A senha é `SACI_ADMIN_SENHA` do `.env`; sem ela, o servidor gera uma na primeira vez e mostra no log (`docker compose logs saci`). A chave fica só no servidor (`dados/ajustes.json`) e nunca volta para o navegador. Também dá para configurar só pelo `.env` (`SACI_PROVEDOR`, `SACI_API_KEY`, `SACI_BASE_URL`). A tela avisa quando os dados saem da máquina.
+**Usar Claude ou OpenAI em vez do modelo local:** abra **Configurações** (barra lateral), digite a senha de administração e escolha o provedor, o modelo e a chave. A senha é `SACI_ADMIN_SENHA` do `.env`; sem ela, o servidor gera uma e mostra no log toda vez que sobe (`docker compose logs saci`). A chave fica só no servidor (`dados/ajustes.json`) e nunca volta para o navegador. Também dá para configurar só pelo `.env` (`SACI_PROVEDOR`, `SACI_API_KEY`, `SACI_BASE_URL`). A tela avisa quando os dados saem da máquina.
 
 **Falar em vez de digitar:** o botão de microfone usa o Whisper (licença MIT) rodando no serviço `voz` do Docker Compose, na sua máquina: o áudio não sai dela. Na primeira vez o serviço baixa o modelo (~190 MB). Fale até 60 s; o texto aparece no campo para você conferir antes de enviar. Para trocar o modelo, use `SACI_VOZ_MODELO` (ex.: `base`, mais rápido, ou `medium-q5_0`, mais preciso). Fora do `localhost`, o navegador só libera o microfone com HTTPS.
 

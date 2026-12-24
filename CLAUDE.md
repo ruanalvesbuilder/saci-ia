@@ -1,7 +1,7 @@
 # Saci IA
 
 Assistente de IA brasileiro, open source (MIT). Projeto 1 de 8 do Folclore Labs (ver `../../PROJETOS-MIT.md`).
-Conta GitHub: **ruanalvesbuilder** · Repositório: **saci-ia** (privado até o lançamento).
+Conta GitHub: **ruanalvesbuilder** · Repositório: **saci-ia** (público desde 24/12/2026).
 
 ## Estrutura
 - `packages/ferramentas-br` — biblioteca sem dependências: CNPJ (inclusive alfanumérico), CEP (BrasilAPI) e Pix copia e cola (BR Code). Publicável no npm como `@saci-ia/ferramentas-br`.
@@ -40,7 +40,7 @@ docker compose exec ollama ollama pull qwen2.5:7b    # 1ª vez, com Ollama
   - [x] Prints da tela no README (`docs/prints`) · [ ] vídeo curto
   - [x] GitHub Actions rodando `npm test`
   - [ ] Publicar `@saci-ia/ferramentas-br` no npm
-  - [ ] Deixar o repositório público
+  - [x] Deixar o repositório público (24/12/2026)
 
 ## Regras
 - Planejamento enxuto, poucos ciclos; gastar pouco por sessão.
