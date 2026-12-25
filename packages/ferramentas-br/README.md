@@ -4,8 +4,20 @@ Ferramentas brasileiras para Node.js, **sem dependências**. Documentos, dinheir
 
 Faz parte do [Saci IA](https://github.com/ruanalvesbuilder/saci-ia#readme), o assistente de IA brasileiro open source.
 
+Ainda não está publicado no npm. Por enquanto, gere o pacote a partir do repositório:
+
 ```bash
-npm install @saci-ia/ferramentas-br
+git clone https://github.com/ruanalvesbuilder/saci-ia.git
+cd saci-ia
+npm install
+npm run build -w @saci-ia/ferramentas-br
+npm pack -w @saci-ia/ferramentas-br
+```
+
+Depois, no seu projeto, aponte para o arquivo gerado:
+
+```bash
+npm install ../saci-ia/saci-ia-ferramentas-br-0.3.0.tgz
 ```
 
 ## O que tem

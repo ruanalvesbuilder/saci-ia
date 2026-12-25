@@ -14,6 +14,9 @@ services:
 
   ollama:
     image: ollama/ollama
+    environment:
+      # O padrão do Ollama (4096) enche quase só com as instruções e ferramentas do Saci.
+      OLLAMA_CONTEXT_LENGTH: ${SACI_CONTEXTO:-8192}
     volumes:
       - ollama:/root/.ollama
 

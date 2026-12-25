@@ -71,7 +71,7 @@ export const DEFINICOES: DefinicaoFerramenta[] = [
             parameters: {
                 type: 'object',
                 properties: {
-                    valor: { type: 'number', description: 'Valor em reais, ex.: 150.5' },
+                    valor: { type: 'number', description: 'Valor em reais que o usuário disse. Se ele não disse, pergunte antes.' },
                     descricao: { type: 'string', description: 'Mensagem para quem paga' },
                     chave: { type: 'string', description: 'Chave Pix de quem recebe (opcional)' },
                     nome: { type: 'string', description: 'Nome de quem recebe (opcional)' },
@@ -273,10 +273,30 @@ function validarDocumento(tipo: string, valor: string): Record<string, unknown> 
 const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
 /** Executa uma ferramenta. Devolve o texto para a IA e, quando houver, o cartão para a tela. */
-/**
- * @param textoDoUsuario o que o usuário escreveu na conversa: uma chave Pix só vale se aparecer aqui (a IA não pode inventar para onde vai o dinheiro).
- */
-export async function executar(nome: string, args: Args, config: Config, f?: typeof fetch, textoDoUsuario?: string): Promise<{ resultado: string; cartao?: Cartao }> {
+/** O que já foi dito, para conferir se a IA não inventou dados de dinheiro. */
+export interface Conversa {
+    /** Só o que o usuário escreveu: uma chave Pix tem de aparecer aqui. */
+    usuario: string;
+    /** Últimas falas (usuário e Saci): o assunto precisa ser cobrança para sair um Pix. */
+    recente: string;
+    /** Tudo, com resultados de ferramentas: o valor do Pix tem de aparecer aqui. */
+    tudo: string;
+}
+
+/** O valor aparece no texto? Aceita "25", "R$ 1.250,00", "148.15", "2 mil" e por extenso ("vinte e cinco reais"). */
+export function valorFoiDito(valor: number, conversa: string): boolean {
+    const igual = (n: number) => Math.abs(n - valor) < 0.005;
+    for (const [, numero, mil] of conversa.matchAll(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(\s*mil\b)?/gi)) {
+        const brasileiro = /,|\.\d{3}(?!\d)/.test(numero) ? numero.replace(/\./g, '').replace(',', '.') : numero;
+        if (igual(Number(brasileiro) * (mil ? 1000 : 1))) return true;
+    }
+    if (!(valor > 0)) return false;
+    return conversa.toLowerCase().includes(valorPorExtenso(valor).toLowerCase());
+}
+
+const ASSUNTO_COBRANCA = /\bpix\b|\bqr\b|cobr|pag(?:a|o|u|ue)|receb/i;
+
+export async function executar(nome: string, args: Args, config: Config, f?: typeof fetch, conversa?: Conversa): Promise<{ resultado: string; cartao?: Cartao }> {
     try {
         if (nome === 'consultar_cnpj') {
             const dados = await consultarCnpj(String(args.cnpj ?? ''), { fetch: f });
@@ -295,9 +315,16 @@ export async function executar(nome: string, args: Args, config: Config, f?: typ
             return { resultado: JSON.stringify(dados), cartao: { tipo: 'endereco', dados } };
         }
         if (nome === 'gerar_pix') {
+            // Modelo pequeno já gerou Pix quando pediram link de WhatsApp, com o valor de exemplo da ferramenta.
+            if (conversa && !ASSUNTO_COBRANCA.test(conversa.recente)) {
+                return { resultado: 'Nenhum Pix foi gerado: o usuário não pediu cobrança. Releia o último pedido e chame a ferramenta certa para ele.' };
+            }
+            if (conversa && typeof args.valor === 'number' && !valorFoiDito(args.valor, conversa.tudo)) {
+                return { resultado: 'Nenhum Pix foi gerado: esse valor não apareceu na conversa. Pergunte ao usuário qual é o valor.' };
+            }
             // Para onde vai o dinheiro: chave digitada pelo usuário nesta conversa ou a conta cadastrada da empresa.
             const chaveInformada = texto(args.chave);
-            const doUsuario = Boolean(chaveInformada && textoDoUsuario !== undefined && textoDoUsuario.includes(chaveInformada));
+            const doUsuario = Boolean(chaveInformada && conversa?.usuario.includes(chaveInformada));
             const chave = doUsuario ? chaveInformada : config.pix.chave;
             const nomeRecebedor = (doUsuario ? texto(args.nome) : null) ?? config.pix.nome;
             const cidade = (doUsuario ? texto(args.cidade) : null) ?? config.pix.cidade;

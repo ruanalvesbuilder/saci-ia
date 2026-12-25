@@ -121,6 +121,8 @@ test('detecta chamada escrita como texto, mas não resposta normal', async () =>
 test('link com rótulo vazio vira só o endereço', async () => {
     const { limparMarkdown } = await import('../src/agente.js');
     assert.equal(limparMarkdown('Link: [](https://wa.me/55)'), 'Link: https://wa.me/55');
+    assert.equal(limparMarkdown('Link: <a href="https://wa.me/55">Link do WhatsApp</a>'), 'Link: https://wa.me/55');
+    assert.equal(limparMarkdown('Vende <b>mais</b><br>se 2 < 3'), 'Vende mais\nse 2 < 3');
 });
 
 test('se insiste em dizer que gerou sem gerar, o Saci admite em vez de mentir', async () => {
@@ -129,4 +131,48 @@ test('se insiste em dizer que gerou sem gerar, o Saci admite em vez de mentir', 
     const r = await responder([{ role: 'user', content: 'gera um pix de 25' }], config, { fetchIa: f });
     assert.equal(r.resposta, NAO_CONSEGUIU);
     assert.equal(r.cartoes.length, 0);
+});
+
+const chamaPix = (args: string) => ({ content: null, tool_calls: [{ id: 'c1', type: 'function', function: { name: 'gerar_pix', arguments: args } }] });
+
+test('Pix: não sai quando o pedido é outra coisa (link de WhatsApp)', async () => {
+    const { f, recebido } = iaFalsa([
+        chamaPix('{"valor":150.5}'),
+        { content: null, tool_calls: [{ id: 'c2', type: 'function', function: { name: 'link_whatsapp', arguments: '{"telefone":"66998765432","mensagem":"10% de desconto"}' } }] },
+        { content: 'O link tá aí embaixo.' },
+    ]);
+    const r = await responder([{ role: 'user', content: 'faz o link do whatsapp pro 66 99876-5432 com a mensagem: 10% de desconto' }], config, { fetchIa: f });
+    assert.deepEqual(r.cartoes.map((c) => c.tipo), ['info']);
+    assert.match(String(recebido[1].messages.at(-1).content), /Nenhum Pix foi gerado/);
+});
+
+test('Pix: valor que ninguém disse é recusado', async () => {
+    const { f } = iaFalsa([chamaPix('{"valor":150.5}'), { content: 'Qual é o valor?' }]);
+    const r = await responder([{ role: 'user', content: 'gera um pix pra mim' }], config, { fetchIa: f });
+    assert.equal(r.cartoes.length, 0);
+    assert.equal(r.resposta, 'Qual é o valor?');
+});
+
+test('Pix: "sim" para um Pix oferecido vale, com o valor que o Saci mostrou', async () => {
+    const { f } = iaFalsa([chamaPix('{"valor":148.15}'), { content: 'Pix pronto.' }]);
+    const r = await responder(
+        [
+            { role: 'user', content: 'meu custo é 80, quanto cobro?' },
+            { role: 'assistant', content: 'Cobra R$ 148,15. Quer que eu já gere o Pix?' },
+            { role: 'user', content: 'quero' },
+        ],
+        config,
+        { fetchIa: f },
+    );
+    assert.equal(r.cartoes[0].tipo, 'pix');
+});
+
+test('valor dito: formatos brasileiros, "mil" e por extenso', async () => {
+    const { valorFoiDito } = await import('../src/ferramentas.js');
+    for (const [v, t] of [[25, 'pix de R$ 25'], [1250, 'R$ 1.250,00'], [1250.5, '1250,50'], [148.15, '148.15'], [2000, 'cobra 2 mil dele'], [1500, 'são 1.500 reais'], [25, 'Vinte e cinco reais']] as const) {
+        assert.equal(valorFoiDito(v, t), true, t);
+    }
+    for (const [v, t] of [[150.5, 'pix pro pedido 123'], [25, 'pedido 250'], [25, 'pedido 125'], [0, 'gera um pix']] as const) {
+        assert.equal(valorFoiDito(v, t), false, t);
+    }
 });

@@ -82,7 +82,6 @@ Ciclos EADP: mapear → planejar → executar → auditar → homologar. Cada ci
 | Calendário | Feriados nacionais/municipais, dias úteis, prazos |
 | Documentos | Ler NF (XML/PDF), gerar recibo e orçamento em PDF |
 | Comunicação | Link de WhatsApp com mensagem, QR Code de link |
-| Praxis | Ferramentas da biblioteca Praxis (DRE, precificação) quando o repositório for compartilhado |
 
 ## Falar com o Saci (pedido em 01/12/2026)
 Botão de microfone no campo de mensagem: a pessoa fala, o texto aparece no campo e ela confere antes de enviar.
@@ -194,7 +193,7 @@ Decisão (01/12/2026): para acelerar, o Saci pode **trazer código** de projetos
 
 ## Outras formas do Saci
 - **Servidor MCP:** as ferramentas dentro do Claude Desktop, Cursor e outros agentes
-- **WhatsApp:** o mesmo chat atendendo pelo WhatsApp da empresa (integração Waxis)
+- **WhatsApp:** o mesmo chat atendendo pelo WhatsApp da empresa
 
 ## Ferramentas oficiais do governo (prioridade, pesquisado em 30/11/2026)
 | Ferramenta | O que o Saci faz com ela | Fonte |
